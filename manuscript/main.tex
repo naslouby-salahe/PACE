@@ -1,64 +1,75 @@
-\documentclass[11pt]{article}
-\usepackage[numbers,sort&compress]{natbib}
+\documentclass[5p,times,authoryear,nopreprintline]{elsarticle}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,booktabs,graphicx,array,longtable}
-\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx,longtable}
 \usepackage{microtype}
 \usepackage{placeins}
 \usepackage{needspace}
 \usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{orcidlink}
+\usepackage{caption}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\DeclareCaptionType{algorithm}[Algorithm][List of algorithms]
 \hypersetup{hidelinks,pdfauthor={Salaheddine Naslouby, Mohamed Lachgar, Hamid Hrimech},pdftitle={PACE: Peer-Wise Calibrated Experts for IoT Intrusion Detection with Benign-Only Target Data}}
-\clubpenalty=10000
-\widowpenalty=10000
-\displaywidowpenalty=10000
-\setlength{\belowcaptionskip}{6pt}
-\newcounter{algorithm}
-\title{PACE: Peer-Wise Calibrated Experts for IoT Intrusion Detection with Benign-Only Target Data}
-\author{Salaheddine Naslouby\,\orcidlink{0009-0002-7295-7816}$^{1,*}$ \and Mohamed Lachgar\,\orcidlink{0000-0002-6155-3309}$^2$ \and Hamid Hrimech\,\orcidlink{0000-0002-3980-1214}$^1$}
-\date{}
-\newcommand{\appendixtext}[1]{\ifdefined\withsupplement #1\fi}
+\newcommand{\appendixtext}[1]{#1}
+\journal{Journal of Information Security and Applications}
+\makeatletter
+\def\ps@pprintTitle{\ps@plain}
+\makeatother
+
 \begin{document}
-\maketitle
-\begin{center}\small
-$^1$Hassan First University, National School of Applied Sciences (ENSA),\\
-LAMSAD Laboratory, Berrechid, Morocco\\[3pt]
-$^2$Cadi Ayyad University, Higher Normal School (ENS),\\
-L2IS Laboratory, Marrakech, Morocco\\[5pt]
-$^*$Corresponding author: \href{mailto:naslouby.salahe@gmail.com}{naslouby.salahe@gmail.com}\\
-\href{mailto:m.lachgar@uca.ac.ma}{m.lachgar@uca.ac.ma};
-\href{mailto:hamid.hrimech@uhp.ac.ma}{hamid.hrimech@uhp.ac.ma}
-\end{center}
+\begin{frontmatter}
+\title{PACE: Peer-Wise Calibrated Experts for IoT Intrusion Detection\\with Benign-Only Target Data}
+\author[ensa]{Salaheddine Naslouby\,\orcidlink{0009-0002-7295-7816}\corref{cor}}
+\ead{naslouby.salahe@gmail.com}
+\author[ens]{Mohamed Lachgar\,\orcidlink{0000-0002-6155-3309}}
+\ead{m.lachgar@uca.ac.ma}
+\author[ensa]{Hamid Hrimech\,\orcidlink{0000-0002-3980-1214}}
+\ead{hamid.hrimech@uhp.ac.ma}
+\cortext[cor]{Corresponding author}
+\address[ensa]{LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University, Berrechid, Morocco}
+\address[ens]{L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Marrakech, Morocco}
+
 \begin{abstract}
-IoT targets can possess observations known to be benign but lack any positive examples of attacks. PACE pools knowledge from multiple static peer learners, augments a local trusted learner, and adds several experts. Static peer learners are given calibrated cutoffs relative to each target, and multiple experts based on rarity of target features and responses of peer learners to target features complement this baseline model. The empirical study considers 58 targets, spanning 6 datasets and 7 study strata, with local learners trained on 100 and 400 records. When comparing to a mean of 7 detectors as the local model, PACE achieves 2.34 and 2.32 percentage point increases in target-wise macro-average performance when targeting $\alpha$ FPRs of 0.05. At $N=100$ and 400, mean FPR decreases from 5.74\% to 5.55\% and from 6.44\% to 5.43\%, respectively. At $\alpha=0.01$, detection increases by 2.61 and 2.83 percentage points, with FPRs on average increased compared to baselines. Most performance increases arise in TON\_IoT and are more modest in the other datasets; however, local detectors help to flag some attacks undetected by peers. If the local model is held to a full ensemble of detectors instead, then leveraging peer detections with a peer-wise approach improves performance by between 3.0 and 7.3 percentage points versus taking the mean or max peer decision, although at increased FPR. The results do not demonstrate equivalent-FPR performance dominance at all operating regimes. Nor is it possible to claim the learned thresholds will result in future FPR below desired levels.
+A newly monitored Internet of Things environment may provide trusted benign traffic before labeled examples of attacks are available. Supervised detectors from compatible peers offer attack knowledge, but fusing their scores before thresholding can suppress useful responses, and the peers may miss attacks absent from their training. Peer-Wise Calibrated Experts (PACE) retains fixed supervised peer models, calibrates each against benign target traffic, and combines their alerts with a local anomaly anchor and auxiliary experts. Cross-fitted calibration selects a joint threshold multiplier separately for the peer, anchor, and auxiliary channels. We evaluated 58 targets across six corpora, fitting local detectors on 100 or 400 records and using additional benign data for preprocessing, reference construction, and calibration. At matched realized false-positive rates of 1\% and 5\%, PACE improved detection over a mean local ensemble with the same peer models and calibration procedure by 2.61--3.29 percentage points across four configurations with 33--48 supported targets. The largest gain was 3.29 points (95\% bootstrap interval 2.21--4.44). The gain over the closest implemented external adaptation, Mode-Calibrated Dual-Evidence Detector, was 6.43--7.90 points on its supported subsets, with losses above one point on 3--5 targets per configuration. Removing attack families from peer training reduced detection in a development study. Five previously unused IoT-23 target captures did not establish superiority over the same-calibration control. These findings support retaining complementary local evidence when reusing peer detectors, while the high false-positive rates on some later benign traces show the need to monitor calibration after onboarding.
 \end{abstract}
-\noindent\textbf{Keywords:} IoT intrusion detection; peer models; benign-only learning; empirical calibration; anomaly ensembles; false alerts.
-\input{sections/introduction.tex}
-\input{sections/related-work.tex}
-\input{sections/problem-formulation.tex}
-\input{sections/methodology.tex}
+\begin{keyword}
+IoT security \sep Intrusion detection \sep Benign-only learning \sep Detector fusion \sep Empirical calibration \sep False alarms
+\end{keyword}
+\end{frontmatter}
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/problem-formulation}
+\input{sections/methodology}
+\input{sections/experimental-methodology}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/limitations}
+\input{sections/conclusion}
+
 \FloatBarrier
-\input{sections/experimental-methodology.tex}
-\input{sections/results.tex}
-\input{sections/discussion.tex}
-\input{sections/limitations.tex}
-\input{sections/conclusion.tex}
-\ifdefined\withsupplement
-\clearpage
 \appendix
-\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
+\counterwithin{table}{section}
+\counterwithin{figure}{section}
+\counterwithin{equation}{section}
 \renewcommand{\thetable}{\Alph{section}.\arabic{table}}
-\input{sections/supplement.tex}
-\fi
+\renewcommand{\thefigure}{\Alph{section}.\arabic{figure}}
+\renewcommand{\theequation}{\Alph{section}.\arabic{equation}}
+\input{sections/supplement}
+\FloatBarrier
+
 \section*{Data and code availability}
-The PACE implementation, configurations, and result tables are available at \url{https://github.com/naslouby-salahe/pace}. Third-party datasets are obtained from the original sources\appendixtext{ in Appendix~\ref{app:data}}, subject to their access and redistribution conditions.
-\setlength{\bibsep}{0pt}
-\interlinepenalty=10000
-\small
-\bibliographystyle{unsrtnat}
+The study uses third-party traffic corpora available from the sources listed in \ref{app:data}, subject to their access and redistribution conditions. The PACE source, experiment configurations, and processed campaign tables are available in the \href{https://github.com/naslouby-salahe/PACE/tree/c67536e0954db58a10b0a6f09ec55185bf3edde6}{PACE GitHub repository (versioned snapshot)}. The development sensitivity records and per-seed campaign curves are separate from that snapshot.
+
+% The corresponding author must confirm CRediT roles.
+% Confirm the public artifact deposit and any required restrictions before submission.
+\section*{Funding}
+This research received no external funding.
+
+\section*{Declaration of competing interests}
+The authors declare no competing interests.
+
+\bibliographystyle{elsarticle-harv}
 \bibliography{references}
 \end{document}
-
-

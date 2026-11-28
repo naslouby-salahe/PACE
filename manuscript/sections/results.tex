@@ -1,118 +1,196 @@
-\section{Experimental results} 
-\label{sec:results} 
-\subsection{Primary detection gains and mean false-alert tradeoffs} 
-For 58 targets, over three training random seeds, PACE outperforms the comparable mean-ensemble approach in terms of macro-average target detection performance for all 4 experimental setups in Table~\ref{tab:primary}. For $\alpha = 0.01$, there are improvements of 2.61 and 2.83 ppts at fitting budget sizes of 100 and 400, respectively. At $\alpha = 0.05$, the improvements are 2.34 and 2.32 ppts, respectively.
+\section{Experimental results}
+\label{sec:results}
 
-At $\alpha = 0.05$, it can be said that there is an observed aggregate benefit: improved target-macro detection alongside lower average realised false-alert rate. Two UNSW-G2 targets explain around 0.0080 of the drop in mean FPR by 0.0101 between the two comparators; excluding these, PACE has a reduced mean-FPR by 0.002107 (paired CI [0.000655,0.003869]). Of the 58 targets considered here, 32/23 have a decreased/increased mean FPR with PACE, and 3 see no change. Note that this comparison is at the target-macro level and with equal $\alpha$ across both approaches.
+We begin with detection at common realized false-positive rates and compare it with the results obtained at common nominal budgets. The same-calibration control isolates changes to the local architecture, while the external adaptations place the gain in a wider context. We then examine where that gain occurs, how often the requested operating points can be read, and whether the evidence extends to unfamiliar families and unused targets.
 
-\begin{table}[!htbp] 
-\centering\small 
-\caption{Compared against mean-ensemble at the same nominal $\alpha$ (not matched realised FPR). Target detection reported per attack type and target and averaged across all attack types, random seeds and targets. Average realised FPR is taken across random seeds and targets. CIs are at 95\% by the corpus stratified-pair bootstrap, conditional on corpus sizes and targets after averaging over seeds. Peer and new-target corpora are not bootstrapped. Reported values are \%, with difference/gain/CIs reported as percentage point differences. Differences calculated pre-rounding.} 
-\label{tab:primary} 
-{\setlength{\tabcolsep}{4.8pt}\input{tables/primary}} 
-\end{table} 
+\subsection{Detection at matched realized FPR}
+\label{sec:matched}
 
-When using $\alpha = 0.01$, this tradeoff reverses to improved target-macro detection at the cost of +0.35/+0.16 ppts average FPR at budget sizes of 100/400 rows.
+\begin{table*}[t]
+\centering
+\small
+\caption{Primary comparison against the mean-local ensemble with the same peer channel and calibration. The requested realized FPR \(f\) equals the nominal budget \(\alpha\) numerically. Both TPRs are averaged over the same supported targets within a row. Intervals are 95\% percentile intervals from paired target resampling within corpus.}
+\label{tab:primary}
+\begin{tabular}{rrcrrrl}
+\toprule
+\(f\) (\%) & \(N\) & Supported of 58 & PACE TPR (\%) & Control TPR (\%) & Gain (pp) & 95\% interval (pp)\\
+\midrule
+\input{tables/primary}
+\end{tabular}
+\end{table*}
 
-Another natural variant is to use the whole allowed size of $\alpha$ to the peer unions (and discard the local subnetwork). On average, detection scores are 0.812411 and 0.883945 for $\alpha = 0.01$ and $\alpha = 0.05$, respectively. Against these, PACE yields improved target detection by 2.10 to 2.66 ppts at $\alpha = 0.01$ and 1.08 to 1.29 at $\alpha = 0.05$, although the paired CIs do not exclude zero for these comparisons. Further, at $\alpha = 0.05$, the mean-FPR decreases by 0.010774 and 0.011890 at budget sizes of 100 and 400.
+At \(f=1\%\), PACE achieves macro TPRs of 86.72\% and 87.94\% at \(N=100\) and 400 respectively on the 33 supported targets per budget, versus 83.43\% and 85.29\% for the matched control (Table~\ref{tab:primary}). At \(f=5\%\) the gains are 2.61 and 2.81 percentage points, with 48 and 47 supported targets. All four target-stratified intervals lie above zero. None of the supported targets has a seed-averaged loss exceeding one percentage point against this control in the four primary cells. This result concerns the combined change from a single mean score to a separately calibrated anchor and bank with the peer models and calibration procedure held fixed across architectures. It does not identify a universally best local score.
 
-\subsection{Peer-wise calibration versus fused peer evidence} 
-\label{sec:peer-fusion} 
-The local networks are fixed for the PACE variants and detection performance is compared against various fusions of the peer networks. Calibrating peers independently results in 5.60 -- 7.34 ppt higher target detection than the mean at $\alpha = 0.01$ and 4.47 -- 5.25 ppts at $\alpha = 0.05$. Compared to max pooling of the peers, PACE shows higher target detection by 3.64 -- 4.56 and 3.05 -- 3.16 ppts, respectively. Again, all CIs\appendixtext{ (summarised in App.~\ref{app:inventory})} are non-zero.
+In each primary cell, between 92.4\% and 97.9\% of the paired methods\textquotesingle{} supported seed-level curve readings are interpolated. This proportion makes clear that the matched rates characterize empirical frontiers. The positive estimates extend to the neighboring matched rates \(\alpha/2\) and \(2\alpha\) in each cell. For example, at \(N=100\) and \(\alpha=0.01\), the estimated gains at \(f=0.5\%\) and \(2\%\) are 2.87 and 2.62 points, based on 24 and 42 targets respectively. Table~\ref{tab:neighborhood} reports gains and coverage for each neighborhood of the main estimate. At the lowest evaluated rate, fewer than half of the primary targets have common support. This is a direct constraint on using the observed gain to infer performance at still lower FPRs. The two-stage corpus-cluster intervals for \(f=\alpha\), in order of Table~\ref{tab:primary}, are \([0.18,10.30]\), \([0.14,9.34]\), \([0.23,7.41]\), and \([0.09,7.75]\) points. The change in interval width is substantial when corpora themselves are resampled. The lower limits close to zero and the small number of corpora argue for caution about the size of a gain in a new corpus.
 
-This increase in detection comes at the cost of larger average FPR - varying between 3.24\% and 3.40\% ($\alpha=0.01$) and 5.43\% and 5.55\% ($\alpha = 0.05$), versus an average FPR ranging from 2.39\% to 2.61\% and 4.30\% to 4.72\% for each respective peer-network configuration. \appendixtext{Details are available in App.~\ref{app:inventory}. }It cannot be claimed that the improvement can be solely attributed to this phenomenon (i.e., peer-drowning), or that this tradeoff holds at equally-realised FPR levels.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\linewidth]{figures/operating-points.pdf}
+\caption{Macro TPR versus realized FPR for the two fitting budgets. The displayed region covers aggregate realized FPRs up to 12\%. Connected points summarize all 58 targets at each nominal grid value. Open markers indicate the 1\% and 5\% nominal settings. Dotted lines indicate realized FPRs of 1\% and 5\%. These aggregate curves show the range of alert burdens and do not replace matching within target and seed.}
+\label{fig:operating}
+\end{figure*}
 
-\subsection{Expert-family ablations and complementary detections} 
-Upon removing the rarity-experts there is a decrease in detection by 0.86 -- 1.20 ppts and 0.60 -- 1.04 ppts for $\alpha = 0.01$ and $\alpha = 0.05$, respectively. Removing feature-specific experts and response-expert(s) leads to lower detection by 0.20 -- 0.34/0.01 -- 0.03 ppts and 0.20 -- 0.28 / 0.13 -- 0.31 ppts at $\alpha = 0.01$/$\alpha=0.05$\appendixtext{ (see App.~\ref{app:inventory})}.
+\begin{table*}[t]
+\centering
+\small
+\caption{Nominal operation against the same-calibration mean-local ensemble, on all 58 targets. The TPR and FPR columns are percentages. Each pair reports PACE followed by its control.}
+\label{tab:nominal}
+\begin{tabular}{rrrrrr}
+\toprule
+\(\alpha\) (\%) & \(N\) & PACE TPR & Control TPR & PACE FPR & Control FPR\\
+\midrule
+\input{tables/nominal}
+\end{tabular}
+\end{table*}
 
-Removing these expert subsets from the expert bank has a consequential effect on how the resulting union of local experts is calibrated. Therefore, these are not interpreted as direct contributions, nor will the sum of these improvements be considered as equivalent to the original setup. Swapping the union of expert responses to use unscaled margins with respect to peers does not alter target detection significantly, leading to changes of between 0.001101 and 0.002879, some of which fail to be significant from the paired bootstrap CI tests.
+Table~\ref{tab:nominal} and Figure~\ref{fig:operating} show why nominal comparisons do not answer the same question. In the \(N=100,\alpha=0.01\) cell the nominal TPR gap is 2.14 points, with both methods flagging close to 4\% of benign records on average. At \(N=400,\alpha=0.05\), PACE's mean FPR is lower than the control's while its nominal TPR is higher. These full-cohort averages show what thresholds fitted at the nominal budget do in held-out data. They do not establish equal FPR on individual targets, and their populations differ from the supported subsets in Table~\ref{tab:primary}.
 
-Removing the anchor changes the fraction of budget allocated to the expert bank. For the $\alpha = 0.01$ setting, including the anchor gives better performance on the IoT-23 capture (target ID: 35-1). However, a number of targets show higher detection without the anchor included (e.g., TON\_IoT target: 192.168.1.190) - neither of which are significant when pooled. Removing the anchor for the $\alpha = 0.05$ experiments yields detection of 89.76\% and 89.84\% and corresponding average FPR of 6.05\% and 6.47\% for budget sizes of 100 and 400, respectively, with higher detection \emph{and} FPR than with the full PACE network in Table~\ref{tab:primary}. When just the local-union with a single anchor is considered, a very close detection score to PACE is similarly found at $\alpha=0.01$ (to tabular precision), with smaller changes to detection at $\alpha = 0.05$ but higher FPR.
+\subsection{Comparison with external adaptations}
+\label{sec:external}
 
-If the local-network reserve is reduced from 0.5 to 0.25, this has a noticeable negative impact on detection (-1.94 to -2.01 ppts) with a small corresponding decrease in FPR at $\alpha = 0.01$\appendixtext{ (see Tab.~\ref{tab:all-arms}, App.~\ref{app:inventory})}. However, there is higher detection (+0.23 to +0.50 ppts) and FPR (+0.46 to +0.60 ppts) at $\alpha = 0.05$, indicating a tradeoff in the amount reserved for local-calibration.
+\begin{table*}[t]
+\centering
+\small
+\caption{PACE against each external adaptation at matched realized FPR. The supported set is specific to the pair of methods. Loss counts report targets below \(-1\) and \(-5\) percentage points, respectively.}
+\label{tab:external}
+\begin{tabular}{lrrcrrrlc}
+\toprule
+Reference & \(f\) (\%) & \(N\) & Supported of 58 & PACE TPR (\%) & Ref.\ TPR (\%) & Gain (pp) & 95\% interval (pp) & Losses\\
+\midrule
+\input{tables/external}
+\end{tabular}
+\end{table*}
 
-When $N = 400$, there are target-local detections (relative to peer-undetectable targets) ranging between 0.147434 (TON\_IoT) and 0.120957 (IoT-23), with minimal values of 0.000042 on N-BaIoT for $\alpha = 0.01$. These therefore offer an indicator of room for complementary target detection, but are not directly interpretable as gains against the mean-ensemble local union or a PACE variant where only local union detections are considered (and calibrated to their own target-macro false-alert rates).
+Table~\ref{tab:external} gives pairwise effects at the same measured FPR. PACE's mean gains over the KitNET and D\"IoT adaptations are large. These benign-only methods do not have access to supervised attack knowledge, so the comparison quantifies the consequence of reusing labeled source knowledge together with other architectural differences. It cannot identify the effect of a single component. The KitNET gap narrows at \(N=400\) relative to \(N=100\) at both levels. The pair-specific support changes between budgets. This contrast alone cannot assign the narrowing to an improvement in reconstruction on a fixed set of tasks. The D\"IoT results reflect a flow-based sequence model with the departures specified in Section~\ref{sec:experiment}.
 
-\subsection{Gain concentration across targets} 
-The average target gains for $\alpha=0.01/0.05$ and 100/400 target rows are largest in TON\_IoT ($0.117448 / 0.120780$ and $0.126729 / 0.104447$, respectively). With the targets in this dataset (9 in total) excluded, the pooled detection performance gains decrease to 0.009306, 0.010228, 0.005536 and 0.008299, with 95\% CIs $[0.001808, 0.019526], [0.000995, 0.024240], [0.000090, 0.014343]$ and $[0.000143, 0.022250]$, respectively. Removing the top-3 gain-contributing targets explains $\sim$60--89\% of this total gain depending on the comparison. Extending this exercise to remove the top-5 contributes to explain most of the remaining average target-gain, leaving pooled improvements of $\sim$0.11 - 0.63 ppts. Caution must be taken with this latter analysis given that it was determined with knowledge of these outcomes.
+The MCDE adaptation is the closest external reference because it combines target-local benign modeling with supervised attack knowledge from peers. PACE gains 6.43--7.90 points in the four primary matched comparisons. The target-level losses change the interpretation of these averages. MCDE detects more than PACE by over one point on three to five supported targets per cell and by over five points on one to four. The two methods differ both in how they obtain supervised evidence and how they combine it with benign-deviation scores. MCDE can use pooled labeled rows and a single supervised branch, whereas PACE retains one fixed model per peer. The evidence supports a positive average difference under the benchmark contracts, with no guarantee of improved detection at an individual deployment. \ref{app:extra} reports the full-cohort operating values at the common nominal budgets.
 
-There are minimal improvements seen for targets in N-BaIoT ($\leq 10^{-5}$ on average) given their high existing detection scores. There are modest improvements for targets in the Gotham network (0.001950 -- 0.005907) and mixed improvements for UNSW G2 targets at the different nominal $\alpha$s (+0.009251/+0.005548 and -0.001420/-0.002037, respectively). Many datasets have overlapping CIs that include zero across targets, and so average improvements on a target-corpus basis should be interpreted cautiously in this context. Indeed, the majority of targets experience an average improvement of 0 after averaging over seeds, and so gains in the overall pool arise from a subset of targets experiencing stronger improvements.
+The development calibration-budget sensitivity compares KitNET and D\"IoT thresholds fitted with \(C\) alone against thresholds fitted with \(R\cup C\), using the same flow adaptation. Across all four cells and both methods, the narrower calibration role changes PACE's matched advantage by \(-3.5\) to \(+1.0\) points, with all of the corresponding gain intervals still above zero. At \(\alpha=0.01,N=100\), reducing the role raises realized FPR from about 3.1\% to 5.0\% for KitNET and 3.2\% to 5.4\% for D\"IoT in that sensitivity analysis. The absolute nominal rates and the matched contrast respond differently to the choice of calibration role.
 
-Target-specific detection differences are similarly pronounced within IoT-23 (primary mean-improvements between 0.017582 -- 0.029670). Taking the comparison for $\alpha = 0.01, N = 400$, CTU-13 sees average improvement of 0.003156 (-0.007871, 0.017066) - with its only regression to scenario 12 (loss of 0.032595; all other targets having decreases $\leq 0.01$; all decreases across the primary comparison being $< 0.05$). After averaging across random seeds, CTU-13 sees its bulk decrease on seed 7 at $\alpha = 0.01$ due to fewer detections made by the peer-subnetwork (only detecting $\sim 0.189$ of evaluated attacks) than in the local-union comparator. Conversely, PACE has greater detection performance on the same target at $N=100$ for the same seed. Overall, using an absolute target-mean detection change threshold of 10$^{-3}$ for this example, there are 21 improved, 36 negligible-changed, and one regressing target at $\alpha = 0.01$, and 2 regressions (with 15 / 41 improvements / negligible at $\alpha = 0.05$). However, given that the targets share peers, these improvements should not be generalised outside this benchmark. Figure~\ref{fig:targets} presents the full scatter of target-level gains and losses, prior to collapsing to stratum means.
+\subsection{Target heterogeneity and operating-point coverage}
+\label{sec:heterogeneity}
 
-\begin{figure}[!htb]
-\centering 
-\includegraphics[width=\textwidth]{figures/target-gains.pdf} 
-\caption{Target-wise PACE-minus-comparator detection, one point per target across all 58 targets shown in each panel. Each panel sorts targets separately, so an index position refers to different targets in different panels. Strata are indicated by color and symbol. Negative-valued gains are not removed. Values are proportions, not percentage points.}
-\label{fig:targets} 
-\end{figure}
-\FloatBarrier
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\linewidth]{figures/target-gains.pdf}
+\caption{Target-level matched gains over the same-calibration control. Each dot is a target supported at the stated realized FPR across all three seeds. TON\_IoT is shown in orange.}
+\label{fig:targets}
+\end{figure*}
 
-\subsection{False-alert heterogeneity} 
-Table~\ref{tab:fpr} summarises per-target false-alert rates of PACE, mean-over-learning-seeds. At $\alpha = 0.01$, the single worst target is IoT-23 capture 7-1, with mean FPRs of 0.669005 and 0.670842 for $N = 100$ and 400, respectively. Around 26\% of targets exceed the specified level two-fold at $\alpha=0.01$. Consequently, the chosen value of $\alpha = 0.01$ is not indicative of a per-test 1\% risk of alerting.
+The pooled mean conceals substantial differences (Figure~\ref{fig:targets}). At \(f=1\%,N=100\), the mean gain within supported TON\_IoT targets is 22.01 points across four targets. The two UNSW strata have a mean gain of 0.63 points across six targets. Gotham has a 3.29-point gain across four targets, with uncertainty that is large relative to the number of tasks. The means in CTU-13, IoT-23, and N-BaIoT are 0.40, 0.10, and less than 0.01 points. Several strata have little headroom on many tasks. The large TON\_IoT gains coincide with larger room for improvement and, at \(f=1\%\), with comparatively large differences between the two-tier local design and the anchor-only collapse (Section~\ref{sec:ablation}). These observations do not identify which properties of the corpus cause the benefits.
 
-\begin{table}[!htbp] 
-\centering\small 
-\caption{Realised per-target PACE false alert rates over benign test data, mean-over-learning-seeds. Values in the rightmost columns are the proportion of targets whose FPR exceeds the respective multiple of $\alpha$.}
-\label{tab:fpr} 
-\input{tables/false-alerts} 
-\end{table} 
+Removing TON\_IoT reduces the gains in the four primary cells to 0.71, 0.66, 0.99, and 1.55 points, with target-stratified intervals of \([0.22,1.21]\), \([0.10,1.52]\), \([0.27,2.11]\), and \([0.28,3.64]\). All leave-one-stratum-out estimates and within-seed means at \(f=\alpha\) remain positive. Assigning zero gain to targets without support yields 1.87 points in the \(N=100,f=1\%\) cell. This sensitivity attenuates the average and places no constraint on the missing targets' actual gains.
 
-There is analogous dispersion of false alerts for the comparator: its mean is 0.030516 and 0.030781 with a maximum target false-alert rate of 0.670174 and 0.670842. It is therefore concluded that training on preceding benign examples does not ensure that the type I error will be uniformly bounded by $\alpha$ in subsequent benign periods. The data can only say that these behaviours were observed, and cannot attribute the behaviour to drift, data composition, and/or poor generalisation of learned scores. It is additionally noted that the exception for the low-$\alpha$ allocations in Sec~\ref{sec:method} was in force, regardless of any shift to the test period's data generating mechanism. While informative of the possibility that such behaviour can arise from PACE, it does not rule it out entirely: for example, IoT-23 capture 34-1 suffers 11.52\%/25.54\% mean FPR under $\alpha=0.01$ and $N=100$ for the comparator/PACE, respectively.
+\begin{table}[t]
+\centering
+\small
+\caption{Common support with the mean-local control at \(N=100\). The resolution screen is a diagnostic based on calibration size and the PACE expert count.}
+\label{tab:coverage}
+\begin{tabular}{@{}p{.58\linewidth}rr@{}}
+\toprule
+Classification & \(f=1\%\) & \(f=5\%\)\\
+\midrule
+Supported & 33 & 48\\
+Above \(f\), meets resolution screen & 11 & 0\\
+Above \(f\), beyond resolution screen & 12 & 8\\
+Below \(f\) on observed grid & 2 & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-IoT-23 capture 7-1 (calibration period has 1,996 benign examples) shows that $\sim$66\% of test period benign examples lie outside of the calibration values of \texttt{orig\_ip\_bytes}. The correlation between the magnitude of FPR increase with lower numbers of benign examples is clear (across the 58 target-means for $\alpha = 0.01$, $N=100$), although it is noted that this comparison mixes corpus sizes with $N$. Such investigations provide potential insights and further lines of enquiry but do not conclusively assign blame to a detector component nor establish that increasing $N$ would alleviate this issue.
+Table~\ref{tab:coverage} summarizes why matching is incomplete at \(N=100\). The lower realized FPR on the available grid stays above 1\% for 23 targets in at least one required reading. Eleven of these also meet a simple resolution screen based on the number of PACE peer, anchor, and bank experts divided by \(|C|+1\). This screen identifies a plausible constraint, and the differences between the observed and resolution-based floors show that it is insufficient as a causal diagnosis. Two further targets remain below the requested rate on the grid. At 5\%, the rise in coverage reduces, but does not eliminate, this selection. We therefore report matched and nominal performance together. Filling unsupported values by interpolation beyond an empirical endpoint would answer a different question.
 
-At $\alpha = 0.05$, the maximum realised value is high (0.671844). There is hence poor control of the high quantiles of the FPR distribution, notwithstanding that the overall (mean) rate is close to $\alpha$. Note that the false alert probability of an individual row should not be conflated with the expected volume of alerts to be triaged in a deployment setting (e.g. dependent on the number of rows aggregated into a single alert, repeat alerts being discarded, capacity limits of operators, etc. ). Figure~\ref{fig:false-alerts} plots the full empirical CDF of target-level FPR for the three methods and emphasises the significant tail of the distribution.
+\subsection{False-alert distributions and temporal sensitivity}
+\label{sec:fpr}
 
-\begin{figure}[!htb]
-\centering 
-\includegraphics[width=\textwidth]{figures/false-alert-distribution.pdf} 
-\caption{CDFs of per-target realised benign FPR rates, mean-over-learning-seeds for PACE (solid line), comparator (dashed line), and max fusion method (dotted line; contains mean local detector). Vertical lines are at $k\alpha$ for reference only and are not a claim of boundedness.}
-\label{fig:false-alerts} 
-\end{figure}
-\FloatBarrier
+\begin{table*}[t]
+\centering
+\small
+\caption{PACE false alerts at nominal operation across 174 target-seed cells per configuration. The last two columns are shares of target-seed cells, rather than shares of traffic records.}
+\label{tab:fpr}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+\(\alpha\) (\%) & \(N\) & Mean FPR & Median & 90th pct. & 95th pct. & Maximum & \(>\alpha\) & \(>2\alpha\)\\
+\midrule
+1 & 100 & 3.92\% & 1.07\% & 8.09\% & 17.10\% & 67.08\% & 52.9\% & 33.9\%\\
+1 & 400 & 3.89\% & 1.05\% & 8.25\% & 15.36\% & 67.08\% & 52.3\% & 33.3\%\\
+5 & 100 & 7.18\% & 4.15\% & 19.61\% & 26.89\% & 67.59\% & 36.2\% & 14.9\%\\
+5 & 400 & 7.80\% & 4.27\% & 23.83\% & 26.39\% & 67.64\% & 41.4\% & 19.5\%\\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\subsection{Operating-point adjustment and common support} 
-\label{sec:sweep-adjustment} 
-By matching operating points against PACE's fixed sweep of 4 points, mean comparator-local adjusted gains of 2.47pp / 2.57pp / 2.22pp / 2.07pp are obtained in the primary scenarios. Paired confidence intervals are [0.009682, 0.042034], [0.009690, 0.044983], [0.005135, 0.042086] and [0.002056, 0.042482] (\emph{proportions}). For each seed, the sweep results are ordered by achieved FPR over the benign period and evaluated at the comparator's achieved FPR (if achievable in the range; if not, evaluated at the nearest extreme), before means are taken over seeds and targets. All primary results reported here are therefore an approximation to an adjustment for equal-FPR comparisons, and may be overestimated where PACE is forced to operate outside the swept values.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.86\linewidth]{figures/false-alert-distribution.pdf}
+\caption{Distribution of realized PACE FPR across the 58 target means. FPR is averaged over three seeds per target before computing the empirical cumulative fraction. The dotted line is the nominal budget.}
+\label{fig:false-alerts}
+\end{figure*}
 
-Table~\ref{tab:support} details where the comparison was possible. Across target$\times$seeds, between 57 and 84\% were in-sweep for $\alpha=0.01$/$0.05$ respectively. Evaluation also covers removing target$\times$seed pairs without comparator--PACE common support (i.e.\ requiring the comparison is evaluable in \emph{all} 3 learning seeds); averages continue to be taken across learning seeds as before and thus equal weights are placed on targets when calculating scenario gains. Here, PACE retains positive gains except at $\alpha=0.01$ and $N=400$ where it is negligibly small. Of course, conditioning on the achieved values here forms study-dependent subsets, which precludes using these estimates to infer the primary scenarios or the removed targets.
+A median near the nominal level can coexist with a heavy upper tail (Table~\ref{tab:fpr} and Figure~\ref{fig:false-alerts}). At 1\% nominal FPR, roughly a third of the target-seed cells exceed twice that allocation. The largest PACE rates occur for IoT-23 capture 7-1, the only target above 60\% for PACE. At \(N=100,\alpha=0.01\) the main control is also near 67\%, D\"IoT and MCDE are near 66\%, and KitNET is at 1.50\%. Under the same fitting budget at nominal 5\%, the KitNET FPR on this capture is 68.64\%. The case is evidence of a shared difficulty for several detection approaches on this capture. Differences between the earlier and later benign score distributions warrant attention, but the evaluation does not establish a particular traffic-level cause.
 
-\begin{table}[!htbp] 
-\centering\small 
-\caption{Coverage of comparator's achieved FPR by the 4 evaluation points for PACE. Below/above indicate how many comparisons required evaluating at the lowest/highest points of PACE's fixed sweep. Gains where the target is in-common-support across \emph{all} 3 learning seeds; associated CIs calculated similarly to before but only on this subset of targets. Results in percentage points.} 
-\label{tab:support} 
-\begin{tabular}{rrrrrrl} 
-\toprule 
-$\alpha$ & $N$ & Below/above & Covered/174 & Targets & Gain & 95\% CI\\
-\midrule 
-0.01 & 100 & 47/28 & 99 & 20 & 1.100 & [0.005, 2.419]\\
-0.01 & 400 & 49/20 & 105 & 26 & -0.009 & [-0.128, 0.114]\\
-0.05 & 100 & 12/24 & 138 & 36 & 3.344 & [0.753, 6.103]\\
-0.05 & 400 & 9/19 & 146 & 41 & 1.731 & [0.076, 4.068]\\
-\bottomrule 
-\end{tabular} 
-\end{table} 
+At \(\alpha=0.01,N=100\), the peer and local unions have mean realized FPRs of 3.40\% and 2.39\%, each against a nominal allocation of 0.5\%. Their contribution to the overall tail overlaps, so adding these rates overstates the total. The two main approaches use the same peer union at the same nominal budget. When the local alternative shares peers, similar absolute false-alert behavior can therefore coexist with a paired detection difference. For an operator, this distinguishes choosing a local architecture from deciding whether earlier benign records still provide a workable threshold for that target. Gains over the main control can therefore be useful at common FPR while a target's absolute operating point remains unacceptable.
 
-For completeness, it is noted that across the 174 total target-seed combinations, there are 72/59/35/41 exact matches with sweep FPR in the primary settings; other covered cells are interpolated and uncovered cells use an endpoint. There is no guarantee that an identical empirical FPR value implies a corresponding equal population-FPR; indeed, 3/6/1/2 target-seed comparisons achieve identical FPR to a sweep point but with different detector values (the original tie-break from the reporting code is maintained rather than adopting the best-case detector). Note therefore that while this constitutes another (more conservative) estimate of PACE's advantage in the primary scenarios, a formal evaluation of PACE at alternative thresholds is not being made. Where the comparator is evaluated outside the swept region, PACE's detected/undetected outcome is adopted at either the maximum/minimum sweep point as appropriate; i.e.  a claim of equal-FPR cannot be made at those points. Similarly, as matching is by \emph{test}-period achieved FPR, this adjustment could not be made ex-ante to determine an optimal onboarding threshold. It is reiterated that the separate calculation of the \textsc{Max} fusion (based on the monotone sweep of thresholds, but not using interpolation/extrapolation beyond the available points) is distinct from this. Neither calculation addresses comparisons against the two additional peer-fusion variants using the fixed local branches.
+Recency matters in the development sensitivity. Among 35 targets with enough calibration records for subsetting, retaining the oldest half raises the share above twice the 1\% nominal budget from 8.6\% to 22.9\%. Retaining the most recent half leaves it at 8.6\% in the same split. In the forward-chronological split the corresponding shares are 30.6\%, 33.3\%, and 30.6\%. These observations support monitoring how representative the calibration window remains, with the magnitude depending on the chosen temporal split.
 
-\subsection{Effect of local fit size} 
-Across the primary scenarios on all 58 targets, PACE improves by $0.005582$ CI[$-0.003760$, $0.015387$] / $0.002070$ CI[$-0.004456$, $0.008690$] with a larger budget of $N$ for the local detector ($N=100\to 400$) at $\alpha = 0.01 / 0.05$ respectively.
+\subsection{Component contrasts and fitting-budget scaling}
+\label{sec:ablation}
 
-For the universal cohort at $N=750$, there are gains vs.  the comparator of 0.024276/0.022614, however at $\alpha=0.05$ the gain excluding TON\_IoT is compatible with zero. Moving to $N=2000$, the cohort shrinks to the 47 targets with sufficient examples in their respective training periods; the gains over the comparator reduce to 0.019624 / 0.007358 and are compatible with zero by operating-point matching. At $\alpha=0.05$, without TON\_IoT, the gain becomes $-0.000370$ CI[$-0.000712$, $-0.000074$].
+Replacing separate peer decisions with a mean or maximum while retaining the same local channels reduces nominal TPR by 2.49--5.09 points across the four primary settings, while reducing realized FPR by 0.38--0.92 points. These are detection--alert trade-offs. Because the operating burdens differ, they quantify what happens to the fitted rules at a common \(\alpha\) and do not isolate an effect at fixed realized FPR. The peer-only alternative also lowers nominal detection and FPR. That arm uses the full nominal budget for peers and switches to in-sample calibration, so the difference includes both budget and calibration changes. The matched experiment against the same-calibration control answers the more specific question about the package of local scores with the same peer scoring and calibration procedure.
 
-The final cohort comprises 15 targets and is able to accommodate up to 20k local examples. Across $\alpha$ settings there are nominal gains of 0.005329 / $-0.001311$, again with compatible CIs. Interestingly, expanding $N$ from the smallest value of 100 to 20k at $\alpha=0.05$ reduces performance by 0.028296 CI[$-0.032827$, $-0.023766$]. Most of this reduction is attributable to TON\_IoT host 192.168.1.190 which decreases by $-0.362268$. When removing this host, the remaining 14 targets have a change of $-0.004441$ with a 95\% CI of [$-0.009296$, $0.000412$]. Since the corpus-stratified CIs fix the TON\_IoT effect, given that it only contains one target for this scenario, these results do not suggest that expanding $N$ systematically harms performance of the local detector. On the other hand, they also do not suggest any clear scaling benefit of increasing local resources. Figure~\ref{fig:budgets} shows these gains vs. the comparator across all allowed budgets within a fixed cohort.
+At \(f=1\%\), retaining the anchor and bank yields gains of 1.94 and 1.95 points at \(N=100\) and 400 over the rule that reallocates the full local budget to the anchor when the block-resolution criterion is triggered. Both variants use the production cross-fitted calibration. This comparison changes both bank presence and anchor allocation, so it establishes a benefit of the two-tier rule in this regime. Most of the difference is concentrated in TON\_IoT. At nominal \(\alpha=0.05\) the collapse is inactive, and the corresponding matched comparisons can differ only when a target's operating frontier draws on smaller grid budgets. Table~\ref{tab:ablations} gives matched results for this contrast and several calibration changes.
 
-\begin{figure}[!htb]
-\centering 
-\includegraphics[width=\textwidth]{figures/budget-scaling.pdf} 
-\caption{Mean gains of PACE vs.  mean-local comparator restricted to cohorts meeting the necessary data requirements across budgets (58 / 47 / 15 targets at $N \leq$ 750 / 2000 / 20k). Lines and 95\% CIs denote average change vs.  comparator and bootstrapped CIs within the fixed cohort of targets (only targets satisfying data-requirements shown). Shading/borders on lines for clarity only - comparisons should be made along-budget within a given cohort, noting differences across cohorts (also) depend on cohort definition and contained targets/CIs depend on this fixed cohort. Note that in the last plot, the TON\_IoT effect is fixed under corpus-stratified sampling given it contains 1 target.}
-\label{fig:budgets} 
-\end{figure}
-\FloatBarrier
+\begin{table*}[t]
+\centering
+\small
+\caption{Selected component contrasts at matched FPR. Cells give PACE minus the variant in percentage points, with a 95\% stratified interval. Matched support is specific to the pair.}
+\label{tab:ablations}
+\begin{tabularx}{\linewidth}{@{}Yllll@{}}
+\toprule
+Variant & \(1\%,100\) & \(1\%,400\) & \(5\%,100\) & \(5\%,400\)\\
+\midrule
+\input{tables/ablation-matched}
+\end{tabularx}
+\end{table*}
 
-\subsection{Learning-seed robustness and acceptance testing} 
-All primary scenarios have strictly positive pooled gains under every individual learning seed (min/max = 0.015977/0.039551). When excluding TON\_IoT, learning seed 6 at $\alpha=0.05$, $N=400$ yields a (small) negative gain of $-0.000195$. Again, all pooled leave-1-study-stratum-out gains are positive, though on the same suite of studies/targets.
+The in-sample block-maximum variant has lower average matched detection across all four configurations, with a small gain for cross-fitting and an interval crossing zero in one configuration. Forward-chained calibration does better in point estimates at 5\%, with intervals spanning zero. Feature, response, and rarity removals at common nominal budgets generally give small effects with corresponding changes in FPR. The reserve-quarter and without-anchor nominal variants can improve detection in some settings. Together the variants motivate reporting the architectural contrast in its supported regime and leave the individual expert contributions uncertain.
 
-The results pass the repo-defined engineering criteria. This allows a maximum proportion of degrading targets, and constrains the increase in target-level realised FPR and aggregate improvements to be positive, but is not equivalent to any statistical validation of non-degradation. In particular, scenario-12 is identified as regressing under the repo criterion although achieves the global pass-condition. It is also noted that some results under expanded budgets do not meet the individual per-target criteria for degrading targets / FPR increases, hence it is not proposed to accept those scenarios based on the analysis.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.91\linewidth]{figures/budget-scaling.pdf}
+\caption{Fitting-budget scaling on fixed supported cohorts. Within each panel and realized FPR, the same targets support both methods at every budget. Bars give 95\% paired target bootstrap intervals. Legends give the number of paired targets.}
+\label{fig:budgets}
+\end{figure*}
 
+Figure~\ref{fig:budgets} holds the eligible and supported tasks fixed within each curve. On the broad scaling cohort, the gain at \(f=1\%\) is 2.42, 2.82, and 0.94 points across 100, 400, and 2,000 fitting rows. The interval at 2,000 rows spans zero. On the high-resource cohort at the same FPR, the gain falls from 4.15 points at \(N=400\) to 0.40 at \(N=20{,}000\), with one target losing more than one point at the largest budget. At \(f=5\%\) the high-resource gain partially rebounds between 2,000 and 20,000 rows. On the broad cohort, PACE\textquotesingle{}s TPR falls from 88.53\% to 87.23\% between 400 and 2,000 fitting records at 1\% FPR, while the control rises from 85.72\% to 86.29\%. Both changes contribute to narrowing the gap. Neither the benefit nor the absolute TPR follows a monotone trend across the panels.
+
+\subsection{Families withheld from peer training}
+\label{sec:lfo}
+
+The development study includes 226 target--family pairs across seven strata, evaluated with three seeds and both fitting budgets. The 24 excluded records all come from a family in UNSW Group~2 whose removal leaves fewer than four eligible peers. This exclusion removes exactly the cases where shared knowledge would be especially sparse. The contrasts in Table~\ref{tab:lfo} apply to the target--family pairs that still satisfy the peer condition.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Unfamiliar-family development evidence at nominal operation. The third column gives PACE TPR with the family included in and excluded from supervised peer training. The final column compares PACE with the mean-local control when both use the excluded-family peers. Values in brackets are 95\% stratified intervals in percentage points.}
+\label{tab:lfo}
+\begin{tabular}{rrrll}
+\toprule
+\(\alpha\) (\%) & \(N\) & PACE seen / excluded (\%) & Change after exclusion (pp) & PACE minus control, excluded (pp)\\
+\midrule
+1 & 100 & 90.02 / 88.64 & \(-1.38\) [\(-2.23,-0.72\)] & \(+1.75\) [\(0.66,3.13\)]\\
+1 & 400 & 90.21 / 89.26 & \(-0.95\) [\(-1.61,-0.33\)] & \(+1.95\) [\(0.81,3.32\)]\\
+5 & 100 & 92.10 / 91.68 & \(-0.42\) [\(-0.88,-0.07\)] & \(+1.34\) [\(0.07,2.90\)]\\
+5 & 400 & 92.98 / 92.31 & \(-0.67\) [\(-1.32,-0.18\)] & \(+0.85\) [\(-0.57,2.48\)]\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Excluding a family consistently lowers PACE's detection on that family. When both methods lack the family in supervised training, PACE has a positive mean contrast in all four cells, with intervals above zero in three. After excluding the saturated N-BaIoT stratum, the loss from withholding the family remains and is larger in all four cells. The local branch can still flag unfamiliar behavior where peer decisions miss it, although its response expert also depends on peer representations. For excluded families, mean realized FPR across the development pairs ranges from 6.45\% to 9.12\% for PACE and from 6.48\% to 10.05\% for the control. These comparisons use development records at the same nominal budget. They characterize the effect of withholding family-specific supervised knowledge and do not demonstrate independent zero-day detection or an equal-FPR gain.
+
+\subsection{Confirmation traffic and preprocessing sensitivity}
+\label{sec:confirmation}
+
+The five additional IoT-23 captures were excluded from the primary peer and target pools. Within the confirmation experiment they contribute peer training data to each other, so their results share information. Four have support per primary configuration. At \(f=1\%\), the mean-local comparator already detects above 99.5\%, and at \(f=5\%\) it reaches 100\% on the supported subsets. The matched differences at \(f=1\%\) are \(+0.083\) and \(+0.025\) points, with intervals touching zero. At \(f=5\%\) they are \(-0.240\) and \(-0.261\) points, with intervals \([-0.719,0]\) and \([-0.784,0]\). Capture 39-1 loses about one point at \(f=5\%,N=400\). This cohort does not establish superiority over the same-calibration control. Its near-ceiling baseline constrains the detectable benefit and still permits a detrimental change on an individual target.
+
+A development study at \(N=100\) assesses a stricter scaling contract on 49 targets, omitting N-BaIoT. Excluding target moments from scaling and retraining peers in the resulting coordinates retains positive matched gains against the same-calibration control, of 1.15 points at 1\% FPR and 1.51 at 5\%. Absolute PACE detection falls on pairing with the pooled scaler, by approximately 1.47 and 0.46 points respectively. A small number of targets account for much of that loss. This sensitivity suggests that the relative value of the local design can persist in the tested development setting without full target training moments, while absolute detection can remain sensitive to the scaler. It provides neither a new production variant nor evidence that the entire target contract fits within \(N\) records.

@@ -1,21 +1,48 @@
-\section{Discussion} 
-\label{sec:discussion} 
-\subsection{Complementary local coverage} 
-Detections exclusive to the local branch only supplement those absent from the peer union. Higher local-only detection, in isolation, is not sufficient to deliver large improvements at the system level.
+\section{Discussion}
+\label{sec:discussion}
 
-The ablations indicate some benefit from exploiting the relative rarity of individual / pairs of features in addition to existing motif-/region-based anomaly detectors. Note that the union of all remaining members is recomputed after exclusion, hence this quantifies the net impact of dropping an entire family.
+The main result concerns how to use an alert allowance when a target can borrow attack knowledge and estimate its own benign behavior. The same-calibration comparison holds peer models and the nominal-budget calibration rule fixed and asks whether changing the local evidence rule improves detection at a comparable FPR. The answer is positive on the supported primary tasks, with the size and transferability of the benefit depending on the corpus and available benign information.
 
-Finally, the baseline rule retains the local branch on top of some expert decisions. Hence under $\alpha=0.05$, the reallocation of budget to experts produces marginally better detection at the cost of more false positives. Note "protected" refers strictly to this aspect of preserving some average local decision, not as a strict guarantee against worse overall performance. The comparison rule has otherwise been modified substantially, by adding 3 experts and altering each expert's decision threshold. Thus the main contribution can be credited to wholesale substitution of a local branch, while individual removal experiments do not certify the indispensability of these elements.
+\subsection{What the architecture contributes}
 
-\subsection{Preserving separate peer branch} 
-Independent threshold calibration per expert allows a large absolute decision boundary to be associated with a given expert while allowing low absolute decisions by other experts to persist. This allows mitigation of the hypothesised peer occlusion effect. However, peers still interact via the multiplication factor with the union of all their decision boundaries. The results alone cannot verify whether the multiplication factor plays any critical role in these performance gains.
+Separating peer thresholds changes how evidence contributes to a decision. In a pooled maximum, raising the threshold to accommodate the benign tail of one peer raises it for every peer. With separate thresholds, an alerting peer is compared against its own benign tail, and a strong response need not be among the largest across peers. The common channel multiplier still couples the thresholds through their empirical joint exceedance rate. This is valuable because peer scores on the same record can be strongly dependent. It also means the method does not make selection of peer thresholds entirely independent. The nominal fusion ablations show more detection with separate peer decisions alongside greater false-alert rates. They cannot identify a separate peer-wise gain at equal FPR.
 
-Notably, the multiplication factor leverages coincidences of decision boundaries between peers during calibration to justify relaxing the boundary, while imposing the combined decision boundary uniformly. Coincident peer detections are therefore not required for the multiplier to operate, and this effect cannot be disentangled.
+The main matched comparison gives firmer evidence for changing the local complement while preserving that peer rule. At a common nominal budget the peer decisions themselves coincide. In the matched analysis the frontiers can use different nominal grid points, so the threshold values and peer alert sets at those readings can differ. When peers already detect almost all eligible attacks, changing the local branch has little room to help. Where peer detection leaves appreciable headroom, local experts can add evidence on records that differ from target routine behavior. The larger effects in TON\_IoT and smaller effects outside it are consistent with that account. Quantifying which feature or attack properties make this regime predictable remains open. At the lower matched rate, the anchor-collapse contrast shows that retaining the two tiers can be preferable to spending the full local allocation on a single anchor, but it does not specify which bank member is responsible.
 
-\subsection{Dependence on targets and fitting sample size}
-The opportunity space is characterised in terms of local detections missed by peer-based detections, but no analysis is provided to explain what features render specific datasets more amenable to local rules. While it may be expected that more samples used for fitting may detect more anomalies, only the subset missed by peer rules leads to lift at the top level. Experiments on fixed cohort sizes show this is not always realised at the end-to-end metric, e.g., increased performance of the local rule despite degraded performance for PACE (Sec.~\ref{sec:results}).
+Family exclusion tests a different question from the primary comparison. The remaining peers may still learn traffic patterns common to other families, and the local models can still flag departures from benign target traffic. The decline after exclusion indicates how much the method relies on prior supervised knowledge in these tasks. Positive gains relative to the mean-local control in this experiment are consistent with useful local evidence even after retraining removes a family. Because the benign alert burden is not aligned in this analysis, the size of an advantage under equal operational costs remains uncertain.
 
-\subsection{Remarks on use in practice} 
-Further consideration of specific target distributions of interest is warranted given the results for $\alpha=0.01$, which exhibit medians $<0.01$ FPR but mean rates $>0.03$ and high rates per target reaching $\sim 0.67$. Such behaviour in the extreme upper range limits wider adoption even with favourable means.
+\subsection{What a matched detection gain means in operation}
 
-PACE also necessitates obtaining benign labels/traffic for the purposes of learning various components (reference set generation, calibration) in addition to pre-processing in line with Table~\ref{tab:data-access}. Future research will be required to determine appropriate criteria for refreshing references/calibration and handling the consequences of high numbers of raised alerts, as well as quantifying impacts on downstream metrics. Similarly, there will be a need to aggregate alert rows to determine relevant security incidents. Single anomalous samples will not be necessarily indicative of a relevant security issue~\cite{sommer2010closed}. Apruzzese~\cite{apruzzese2026sok} similarly highlights challenges of operationalising and summarising anomalous report generation. The evaluation does not account for such properties.
+A matched difference of a few points can have practical value when a monitor serves many targets at a fixed tolerated false-alert rate. The empirical gain measures detected attack records, weighted first by family and then by target. It does not translate directly into more incidents discovered, earlier discovery, or a proportional reduction in analyst time. Alert grouping, the volume of benign traffic, and the attack prevalence all affect the operational interpretation. In particular, low prevalence can make precision small even when detection and per-record FPR appear favorable \citep{saito2015precision}. A detector that flags one in a hundred benign flows can still produce many events on a busy gateway. An aggregate gain therefore needs to be read with the actual FPR distribution and the target-level losses.
+
+The benchmark also distinguishes selecting a threshold from estimating a frontier. At onboarding, only benign data set the thresholds. In the analysis, measured benign and attack outcomes from held-out records determine which grid points support a comparison. The frontier estimates the relative discrimination that the two threshold families achieve on these traces. It provides evidence about how detection trades off with benign alerts and does not imply that the desired operating point can be identified prospectively from the same onset data. The 67\% case shows the consequence of this distinction. A favorable frontier estimate elsewhere does not stabilize the rate on a target whose future benign behavior departs from its onboarding distribution.
+
+\subsection{Practical deployment and measured costs}
+
+A plausible deployment places traffic preprocessing at a monitor or gateway, where the feature schema and pooled scaler can be kept consistent. The information transferred to the inference logic consists of fixed peer-model parameters and shared transformation statistics. The architecture does not require distributing raw peer attack captures to every target. The benchmark forms the pooled scaler centrally, and the moment equivalence in Section~\ref{sec:problem} describes a possible alternative. Neither the compact transfer nor the absence of raw attack rows at the inference point establishes a privacy guarantee. Network transfer overhead, hardware utilization, and energy costs were not measured.
+
+The peer MLP has \(64d+1138\) trainable parameters for \(d\) features, counting all layer biases. At \(d=36\), the recorded per-peer serialized model is 27,946 bytes. For \(K\) such peers, the model payload grows linearly in \(K\) and excludes shared preprocessing data, local state, and transfer framing. Additional retained state includes reference scores and local estimators. A monitor must also compute local anomaly evidence and the \(K\)-dimensional response model as well as evaluating peer classifiers.
+
+Table~\ref{tab:compute} reports measured CPU phases on one IoT-23 workload. The fixture uses \(N=400\), \(\alpha=0.05\), and learning seed 31 where applicable. Offline training is measured once after warm-up. Other phases average repeated measurements. The benchmarking script times PACE's peer-evidence construction only in the row labeled inference in the raw timing output. It includes reference, calibration, and query score construction for the peer path, and excludes local prediction from the timed call. The D\"IoT benchmark times a single sequence scoring call on the concatenated query, whereas its detection study restarts the sequence context for each query segment. The local fit entry times construction of the seven-detector ensemble and excludes the auxiliary bank. The calibration phase calls the protected-channel decision routine with prepared evidence. The external methods' timed calls also differ in scope. These timings characterize selected components and do not support end-to-end throughput or efficiency rankings.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Measured CPU component times for IoT-23 capture 1-1. The benchmark records a 50,000-row query for this workload. Each timing refers to the stated call.}
+\label{tab:compute}
+\begin{tabular}{@{}p{.70\linewidth}r@{}}
+\toprule
+Timed operation & Seconds \\
+\midrule
+PACE fit of one peer MLP & 0.118\\
+PACE fit of the base local ensemble & 0.112\\
+PACE calibration on prepared scores & 0.235\\
+PACE peer evidence across roles & 0.694\\
+KitNET query reconstruction scoring & 0.041\\
+D\"IoT query sequence scoring & 3.035\\
+MCDE fused evidence on reference and query & 0.403\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under shared scaling, adding an unseen target to the pool can change peer input coordinates. Keeping the original library fixed requires freezing the scaler for that library or retraining peers if the scaler changes. The target-excluding development study provides a limited check of one alternative scaling contract. The workload requires a trusted benign commissioning period long enough to populate all three onboarding roles. An operator may then monitor alerts by target and channel and look for systematic changes in benign score distributions. Regular refresh of trusted benign records would address a different problem from static onboarding. The recency results support testing such refreshes under future shift. They do not justify automatic retraining on unverified incoming traffic, especially when a compromised period could be treated as normal.
