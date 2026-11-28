@@ -1,124 +1,84 @@
-\section{Complete Experimental Comparison Inventory}
-\label{app:inventory}
-\setcounter{table}{0}
-All entries below use the 58-target primary cohort and seeds 6--8. PACE is listed with all 12 executed internal study arms and both recorded baselines. Differences subtract the listed rule's target-macro TPR from PACE's before rounding. Intervals use the same corpus-stratified paired bootstrap as the primary comparison; ablation contrasts are exploratory. The PACE self-comparison has a zero interval by definition. All rates and differences are proportions. Family removals refer to bank experts, not removal of corresponding anchor members.
+\section{Calibration example inputs}
+\label{app:calibration}
 
-{\small
-\begin{longtable}{p{0.20\textwidth}p{0.73\textwidth}}
-\caption{Definitions of every recorded decision rule.}\label{tab:arm-definitions}\\
-\toprule Rule & Definition\\\midrule\endfirsthead
-\toprule Rule & Definition (continued)\\\midrule\endhead
-\bottomrule\endfoot 
-PACE & Union of separate peer margins, separately-calibrated mean of the 6 detectors as an anchor, and 6 experts in the bank ($r=a=0.5$).\\
-Mean local & Retain the identical peer branch and replace PACE's anchor and bank with mean local evidence from all 7 local detectors (incl. autoencoder) at cut $B_L$.\\
-No feature & Drop bank IF, hist and Gaussian model experts; retain the anchor and recalibrate the remaining bank experts.\\
-No response & Drop IF from bank (peer-response), leave the rest of bank experts + anchor intact and recalibrate the bank.\\
-No rarity & Drop ECOD + pairwise surprisal experts, keep other experts + anchor in bank and recalibrate the bank.\\
-Bank only & Drop anchor and fit all 6 experts in the bank to $B_L$ budget as a whole; keep PACE peer component.\\
-Single union & Anchor + all 6 bank experts fitted as a single unit to total local budget $B_L$. Anchor given initial share of budget $a$, with the remaining budget evenly divided amongst the 6 experts in the bank.\\
-Raw response & Use raw margins from peers (as opposed to target-relative evidence) when fitting the peer-response IF, keep the rest of PACE unchanged.\\
-Reserve 0.25 & Change $r$ to $0.25$ when applying PACE rule (incl. the additional anchoring rule), thus giving budget of $0.75\alpha$ to peers.\\
-Peer mean & Average all evidence from separate peers to obtain 1 peer expert calibrated at $B_P$, keep rest of PACE anchor/bank unchanged.\\
-Peer max & Max fuse all peer evidence to obtain 1 peer expert calibrated at $B_P$, keep rest of PACE anchor/bank unchanged.\\
-Peers only & Drop local component entirely; use union of separate peers calibrated over full $\alpha$ budget. Different to using PACE peer component alone at its budget $B_P$.\\
-Local only & Drop peer component and use mean of the 7 local detectors thresholded to give $\alpha$ overall. Different to using the local PACE branch alone at its budget $B_L$.\\
-Max recorded & Max tail prob. across separate peers with overall calibration at $B_P$ combined with local ensemble (mean of 7 local detectors) calibrated at $B_L$.\\
-Bonf. recorded & Union of separate peers each given equal split of $B_P$ with multiplier=1 combined with local ensemble (mean of 7 local detectors) calibrated at $B_L$.\\
-\end{longtable}} 
-{\footnotesize\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{3.5pt}
-\begin{longtable}{rrlrrrrl}
-\caption{Complete nominal comparison results. $\Delta$ is PACE minus the listed rule's TPR.}\label{tab:all-arms}\\
-\toprule $\alpha$ & $N$ & Rule & TPR & Mean FPR & $\Delta$ & \multicolumn{2}{c}{95\% paired interval}\\\midrule\endfirsthead
-\multicolumn{8}{l}{Table \thetable\ continued}\\
-\toprule $\alpha$ & $N$ & Rule & TPR & Mean FPR & $\Delta$ & \multicolumn{2}{c}{95\% paired interval}\\\midrule\endhead
-\bottomrule\endfoot
-0.01 & 100 & PACE & 0.833405 & 0.033992 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.01 & 100 & Mean local & 0.807318 & 0.030516 & 0.026086 & \multicolumn{2}{l}{[0.011323, 0.043346]}\\
-0.01 & 100 & No feature & 0.829992 & 0.031778 & 0.003413 & \multicolumn{2}{l}{[0.000785, 0.007666]}\\
-0.01 & 100 & No response & 0.831397 & 0.033859 & 0.002008 & \multicolumn{2}{l}{[0.000277, 0.004518]}\\
-0.01 & 100 & No rarity & 0.824778 & 0.033800 & 0.008626 & \multicolumn{2}{l}{[0.000602, 0.020504]}\\
-0.01 & 100 & Bank only & 0.823313 & 0.033096 & 0.010092 & \multicolumn{2}{l}{[-0.017927, 0.052456]}\\
-0.01 & 100 & Single union & 0.833405 & 0.033998 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.01 & 100 & Raw response & 0.832304 & 0.033951 & 0.001101 & \multicolumn{2}{l}{[-0.001171, 0.003902]}\\
-0.01 & 100 & Reserve 0.25 & 0.814000 & 0.033265 & 0.019404 & \multicolumn{2}{l}{[0.000473, 0.055006]}\\
-0.01 & 100 & Peer mean & 0.759968 & 0.026093 & 0.073437 & \multicolumn{2}{l}{[0.029755, 0.119872]}\\
-0.01 & 100 & Peer max & 0.787850 & 0.025120 & 0.045555 & \multicolumn{2}{l}{[0.008586, 0.083883]}\\
-0.01 & 100 & Peers only & 0.812411 & 0.030775 & 0.020993 & \multicolumn{2}{l}{[-0.011591, 0.056029]}\\
-0.01 & 100 & Local only & 0.388775 & 0.019588 & 0.444630 & \multicolumn{2}{l}{[0.352850, 0.532565]}\\
-0.01 & 100 & Recorded max & 0.742730 & 0.021193 & 0.090675 & \multicolumn{2}{l}{[0.045606, 0.136967]}\\
-0.01 & 100 & Recorded Bonf. & 0.795154 & 0.029332 & 0.038251 & \multicolumn{2}{l}{[0.018699, 0.060976]}\\
+The first expert's calibration evidence in the worked example, in row order, is
+\[
+ (3,17,8,12,1,\ 19,5,14,10,2,\ 20,7,16,4,11,\ 9,18,6,13,15).
+\]
+The second expert's evidence is
+\[
+ (12,4,18,1,9,\ 15,6,20,3,13,\ 8,17,2,11,19,\ 5,14,10,7,16).
+\]
+Each successive group of five entries defines one held-out fold. The order matters to the fold allocation. For instance, if the first fold is held out at \(\lambda=1\), each sorted complement has \(m=15\) and the index in Eq.~\eqref{eq:threshold} is \(1+\lceil0.9(14)\rceil=14\). The corresponding thresholds are 19 and 19. The first fold has no strict exceedance of either threshold.
+
+\section{Dataset inputs and feature construction}
+\label{app:data}
+
+The adapter inputs appear in Table~\ref{tab:dataset-inputs}. The adapters apply the signed log transform \(\operatorname{sgn}(v)\log(1+|v|)\) to numerical features before the shared scaler. Dataset-specific filtering and sampling are applied before eligible retained rows are ordered and partitioned. The source manifests identify the files used by each verified run.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Inputs and authoritative access points. Dataset reuse and redistribution depend on the conditions of the respective sources.}
+\label{tab:dataset-inputs}
+\begin{tabularx}{\linewidth}{@{}lYY@{}}
+\toprule
+Corpus & Evaluated data and features & Access source \\
 \midrule
-0.01 & 400 & PACE & 0.838987 & 0.032369 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.01 & 400 & Mean local & 0.810681 & 0.030781 & 0.028306 & \multicolumn{2}{l}{[0.012339, 0.047375]}\\
-0.01 & 400 & No feature & 0.836974 & 0.031273 & 0.002013 & \multicolumn{2}{l}{[0.000496, 0.003905]}\\
-0.01 & 400 & No response & 0.836191 & 0.032074 & 0.002796 & \multicolumn{2}{l}{[0.000253, 0.006454]}\\
-0.01 & 400 & No rarity & 0.827010 & 0.032295 & 0.011977 & \multicolumn{2}{l}{[0.002783, 0.023672]}\\
-0.01 & 400 & Bank only & 0.824088 & 0.031255 & 0.014899 & \multicolumn{2}{l}{[-0.009737, 0.054637]}\\
-0.01 & 400 & Single union & 0.838987 & 0.032371 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.01 & 400 & Raw response & 0.837281 & 0.032211 & 0.001706 & \multicolumn{2}{l}{[-0.001722, 0.005636]}\\
-0.01 & 400 & Reserve 0.25 & 0.818840 & 0.031290 & 0.020147 & \multicolumn{2}{l}{[0.001275, 0.055773]}\\
-0.01 & 400 & Peer mean & 0.783009 & 0.024896 & 0.055978 & \multicolumn{2}{l}{[0.015296, 0.098622]}\\
-0.01 & 400 & Peer max & 0.802597 & 0.023855 & 0.036390 & \multicolumn{2}{l}{[0.001197, 0.071494]}\\
-0.01 & 400 & Peers only & 0.812411 & 0.030775 & 0.026576 & \multicolumn{2}{l}{[-0.007605, 0.062007]}\\
-0.01 & 400 & Local only & 0.475443 & 0.021635 & 0.363544 & \multicolumn{2}{l}{[0.278002, 0.448569]}\\
-0.01 & 400 & Recorded max & 0.760522 & 0.022415 & 0.078465 & \multicolumn{2}{l}{[0.037711, 0.117340]}\\
-0.01 & 400 & Recorded Bonf. & 0.798159 & 0.029579 & 0.040828 & \multicolumn{2}{l}{[0.020692, 0.064537]}\\
+IoT-23 & Labeled Zeek connection records from the small traffic archive. The adapter constructs 36 features and keeps captures as tasks. & Stratosphere IPS release and archive version identified by \citep{garcia2020iot23}. \\
+TON\_IoT & Network flow records grouped by destination host, with 29 features. Operating-system and telemetry subsets are outside this comparison. & \href{https://research.unsw.edu.au/projects/toniot-datasets}{UNSW TON\_IoT project} \citep{moustafa2021ton}. \\
+Gotham & Per-device captures from the processed data, with 37 features including whole-second traffic summaries. Eight clients are present, seven of them evaluated. & Distributed capture release and dataset description \citep{belarbi2025gothamdata,belarbi2026descriptor}. \\
+CTU-13 & Argus flow files corresponding to botnet scenarios, with 38 features. Rows labeled background are excluded. & \href{https://www.stratosphereips.org/datasets-ctu13}{Stratosphere IPS CTU-13 archive} \citep{garcia2014ctu}. \\
+N-BaIoT & Extracted benign, Mirai, and BASHLITE feature files for nine physical devices. In-file duplicate rows are filtered and observations retain source order. & UCI release and dataset paper \citep{nbaiotdata2018,nbaiot2018}. \\
+UNSW IoT attack flows & Annotated minute-level device traffic statistics. The feature schemas have 15 and 13 dimensions in the two device groups. & \href{https://iotanalytics.unsw.edu.au/attack-data.html}{UNSW IoT attack-flow files} \citep{hamza2019mud}. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Within IoT-23 and CTU-13, the adapters limit the number of benign and attack rows retained from large captures. The TON\_IoT adapter uses host-specific limits and attack-specific sampling. Gotham limits benign records per client and attack records per type. The transformation and retention code is common to all benchmark variants within each stratum. These steps mean that the evaluated sequence is a sequence of retained features, which can differ from the distribution of packets or alerts in the original continuous capture.
+
+\section{Additional comparisons and reproducibility}
+\label{app:extra}
+\label{app:repro}
+
+Table~\ref{tab:external-nominal} gives the nominal values of the external adaptations. The FPR differences at nominal \(\alpha\) motivate reporting Table~\ref{tab:external} as the primary external contrast. Nominal comparisons include all 58 tasks. At matched rates, each pair contributes only supported tasks.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{External reference performance at the nominal budgets. Each method cell gives macro TPR and realized FPR in percent across all 58 targets. PACE's corresponding rates appear in Table~\ref{tab:nominal}.}
+\label{tab:external-nominal}
+\begin{tabular}{rrccc}
+\toprule
+\(\alpha\) (\%) & \(N\) & KitNET TPR / FPR & D\"IoT TPR / FPR & MCDE TPR / FPR\\
 \midrule
-0.05 & 100 & PACE & 0.894767 & 0.055453 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.05 & 100 & Mean local & 0.871348 & 0.057437 & 0.023418 & \multicolumn{2}{l}{[0.005777, 0.043968]}\\
-0.05 & 100 & No feature & 0.894640 & 0.052064 & 0.000127 & \multicolumn{2}{l}{[-0.002145, 0.002024]}\\
-0.05 & 100 & No response & 0.891649 & 0.055375 & 0.003118 & \multicolumn{2}{l}{[-0.000083, 0.008302]}\\
-0.05 & 100 & No rarity & 0.888746 & 0.055281 & 0.006020 & \multicolumn{2}{l}{[0.000008, 0.015617]}\\
-0.05 & 100 & Bank only & 0.897598 & 0.060458 & -0.002832 & \multicolumn{2}{l}{[-0.005608, -0.000786]}\\
-0.05 & 100 & Single union & 0.892561 & 0.057816 & 0.002206 & \multicolumn{2}{l}{[-0.000224, 0.006605]}\\
-0.05 & 100 & Raw response & 0.891888 & 0.056676 & 0.002879 & \multicolumn{2}{l}{[-0.000354, 0.008044]}\\
-0.05 & 100 & Reserve 0.25 & 0.897066 & 0.060030 & -0.002299 & \multicolumn{2}{l}{[-0.006719, 0.003283]}\\
-0.05 & 100 & Peer mean & 0.842308 & 0.047157 & 0.052459 & \multicolumn{2}{l}{[0.021191, 0.091373]}\\
-0.05 & 100 & Peer max & 0.864283 & 0.046431 & 0.030484 & \multicolumn{2}{l}{[0.014488, 0.048558]}\\
-0.05 & 100 & Peers only & 0.883945 & 0.066227 & 0.010821 & \multicolumn{2}{l}{[-0.008014, 0.032468]}\\
-0.05 & 100 & Local only & 0.561134 & 0.050272 & 0.333633 & \multicolumn{2}{l}{[0.249867, 0.419775]}\\
-0.05 & 100 & Recorded max & 0.815769 & 0.044953 & 0.078997 & \multicolumn{2}{l}{[0.044800, 0.117199]}\\
-0.05 & 100 & Recorded Bonf. & 0.832897 & 0.046402 & 0.061870 & \multicolumn{2}{l}{[0.034805, 0.093069]}\\
+\input{tables/external-nominal}
+\end{tabular}
+\end{table*}
+
+The threshold grid, stated as percent of benign records, is
+\[
+ 0.05,\ 0.1,\ 0.25,\ 0.5,\ 1,\ 2,\ 3.5,\ 5,\ 7.5,\ 10,\ 15,\ 25.
+\]
+The scientific configuration uses learning seeds 31--33 and one numerical thread. Derived seeds identify each peer model or target-local fit. To regenerate the primary and confirmation summaries, prepare the third-party archives using the repository's data instructions, run the primary matrix and separate confirmation configuration, and query the primary and confirmation reports. The recorded artifacts include source, preprocessing, split, configuration, implementation, and content digests. The same-calibration results use both methods' target-level curves from those artifacts. The manuscript's plotting script reads the recorded data and checks the main point estimates, support counts, and within-corpus intervals against the result tables. The bootstrap seed is 314159. Tables with nominal or matched estimates use rates in percent and differences in percentage points.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Sensitivity of the matched comparison with the same-calibration control. Each rate \(f\) contributes its own supported set. Gains are percentage points, and counts are supported targets out of 58.}
+\label{tab:neighborhood}
+\begin{tabular}{rr r r r r r r}
+\toprule
+& & \multicolumn{2}{c}{\(f=\alpha/2\)} & \multicolumn{2}{c}{\(f=\alpha\)} & \multicolumn{2}{c}{\(f=2\alpha\)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+\(\alpha\) (\%) & \(N\) & Gain & Count & Gain & Count & Gain & Count\\
 \midrule
-0.05 & 400 & PACE & 0.896837 & 0.054337 & 0.000000 & \multicolumn{2}{l}{[0.000000, 0.000000]}\\
-0.05 & 400 & Mean local & 0.873619 & 0.064407 & 0.023219 & \multicolumn{2}{l}{[0.003116, 0.045968]}\\
-0.05 & 400 & No feature & 0.896493 & 0.053259 & 0.000344 & \multicolumn{2}{l}{[-0.000063, 0.000897]}\\
-0.05 & 400 & No response & 0.895568 & 0.054558 & 0.001269 & \multicolumn{2}{l}{[0.000021, 0.003571]}\\
-0.05 & 400 & No rarity & 0.886434 & 0.053995 & 0.010403 & \multicolumn{2}{l}{[0.000237, 0.023050]}\\
-0.05 & 400 & Bank only & 0.898372 & 0.064650 & -0.001535 & \multicolumn{2}{l}{[-0.003242, -0.000329]}\\
-0.05 & 400 & Single union & 0.897186 & 0.065082 & -0.000349 & \multicolumn{2}{l}{[-0.000868, 0.000045]}\\
-0.05 & 400 & Raw response & 0.895565 & 0.058334 & 0.001272 & \multicolumn{2}{l}{[0.000021, 0.003573]}\\
-0.05 & 400 & Reserve 0.25 & 0.901835 & 0.060317 & -0.004998 & \multicolumn{2}{l}{[-0.008622, -0.001879]}\\
-0.05 & 400 & Peer mean & 0.852114 & 0.044361 & 0.044723 & \multicolumn{2}{l}{[0.017602, 0.080736]}\\
-0.05 & 400 & Peer max & 0.865193 & 0.043049 & 0.031644 & \multicolumn{2}{l}{[0.016224, 0.049405]}\\
-0.05 & 400 & Peers only & 0.883945 & 0.066227 & 0.012892 & \multicolumn{2}{l}{[-0.007048, 0.036236]}\\
-0.05 & 400 & Local only & 0.628398 & 0.055778 & 0.268439 & \multicolumn{2}{l}{[0.189487, 0.351664]}\\
-0.05 & 400 & Recorded max & 0.822336 & 0.052848 & 0.074501 & \multicolumn{2}{l}{[0.040334, 0.111457]}\\
-0.05 & 400 & Recorded Bonf. & 0.839911 & 0.051129 & 0.056926 & \multicolumn{2}{l}{[0.028144, 0.090626]}\\
-\midrule
-\end{longtable}}
+\input{tables/support-neighborhood}
+\end{tabular}
+\end{table*}
 
-\section{Dataset inputs and provenance} 
-\label{app:data} 
-\setcounter{table}{0} 
-Table~\ref{tab:dataset-inputs} summarises the evaluated inputs.
+\paragraph{Operating sensitivity and ablation scope}
+The collapse contrast uses \(b=250\) as a resolution trigger only for the alternative. It allocates all \(r\alpha\) to the anchor and drops the bank when \(b\,a_0r\alpha<1\). The deployed PACE calibration does not use this block-size criterion. The contrast uses the same cross-fitted threshold algorithm and is therefore distinct from the in-sample block-maximum variant. The latter uses the maximum of empirical block quantiles. Resolution-aware blocks enlarge blocks for small shares. The pooled conformal-rank variant changes the empirical rank. The forward-chained variant calibrates each omitted fold from earlier records instead of the full complement. The Gaussian-removal, family-budget, and second-order variants change membership or the bank rule under the same cross-fitted calibration. Separate nominal ablations remove each of the feature, rarity, or response families, remove the anchor, combine the local tiers, replace relative response features by margins, reduce the reserve, or fuse peer scores. The peer-only rule spends the entire nominal budget on the peer union with in-sample calibration. The local-only rule uses the block-maximum threshold on the mean local ensemble. These nominal arms can spend different realized FPRs and are interpreted accordingly.
 
-{\small 
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}} 
-\caption{List of datasets considered, associated input files in this work, and links/restrictions for the sources.}\label{tab:dataset-inputs}\\
-\toprule Dataset & Evaluated input & Source and conditions\\\midrule\endfirsthead
-\toprule Dataset & Evaluated input (continued) & Source and conditions\\\midrule\endhead
-\bottomrule\endfoot 
-IoT-23 & \texttt{iot\_23\_datasets\_small.tar.gz}, comprising preprocessed labelled Zeek traffic (as opposed to \textit{all} PCAP data). Version 1.0.0 listed in the dataset. & \href{https://www.stratosphereips.org/datasets-iot23}{Dataset website}; published on Zenodo under CC BY 4.0 \href{https://doi.org/10.5281/zenodo.4743746}{(record)}.\\
-TON\_IoT & Only the "network" CSV data, not telemetry or OS-specific files. No version specified for the input. & \href{https://research.unsw.edu.au/projects/toniot-datasets}{Dataset website}. Released for academic and non-profit research without consent of copyright holder. Commercial usage is conditional on written authorisation and source citation.\\
-Gotham & Data uploaded to Zenodo in 2025; 8 clients are considered (each represented by a CSV). 7 reported targets are evaluated in the experiments (+1 peer-only client). See Section~\ref{sec:experiment} regarding features calculated over entire seconds. & \href{https://doi.org/10.5281/zenodo.14502760}{Zenodo dataset} under CC BY 4.0. See also a recent 2026 dataset descriptor\,\cite{belarbi2026descriptor} which references the Zenodo release.\\
-CTU-13 & \texttt{CTU-13-Dataset.tar.bz2}; 12 of 13 scenarios are considered (see above). Labelled Argus data are used and the "Background" label is excluded. No other version information apparent. & \href{https://www.stratosphereips.org/datasets-ctu13}{Dataset website}; \href{https://www.stratosphereips.org/datasets-faq}{FAQ} notes acknowledgement of the source but no details provided on redistribution of raw data.\\
-N-BaIoT & As released in the original (2018) work, considering 9 devices. Only the extracted benign and malware (Mirai \& BASHLITE) data are considered, with exact matching lines filtered within files. & UCI ML repository entry \href{https://doi.org/10.24432/C5RC8J}{(record)} under CC BY 4.0 \cite{nbaiotdata2018}; note this is different to the original dataset publication\,\cite{nbaiot2018}.\\
-UNSW IoT attack flows & Data released with the SOSR 2019 paper: flow-statistics files representing 10 distinct devices, along with associated annotations, processed to fit the G1/G2 feature schemas. & \href{https://iotanalytics.unsw.edu.au/attack-data.html}{UNSW IoT analytics project} provides per-minute "MUD" (metadata about device) flow information + labels for various attacks. No licence found explicitly stated.\\
-\end{longtable}} 
-
-No attempt is made to verify download date/time/version (except as noted) or any hash of the raw data sources for the latter two datasets (nor for all raw data), and there is no further provenance information for the versions of any of the archive releases.
-
-\Needspace{6\baselineskip} 
-\paragraph{Data pre-processing via adapter and filtering/sampling} 
-All dataset adapters incorporate a log sign transform of input features, prior to normalisation across the whole dataset pool. Filtering/subsampling procedures detailed below apply to the \emph{remaining} pool of data. For IoT-23, data are subsampled to a maximum of 2e5 benign / 6e4 attack samples per original individual data bucket file. Furthermore, if the bucket contains $>20$K rows, it is uniformly reduced to 2\% of rows in 1M steps (if the total original file has $>1.5$G). TON\_IoT is similarly limited to 1.5e5 benign samples (per host) and 6e4 attack samples (per host \& attack-type); furthermore, it is similarly uniformly subsampled to 3\% if $>20$K rows (per host \& attack-type) in 2M steps (with a max. sample of 6e4 retained, i.e.\ effectively applying a reservoir subsample first). Reduction counts are rounded-down. CTU-13 is restricted to $\leq$2e5 "normal" rows and 6e4 attack rows per scenario. Gotham similarly limits to $\leq$2e5 benign rows and 4e4 rows per attack-type. N-BaIoT undergoes exact line de-duplication, using source order in place of timestamps. The UNSW attack flows data represents extracted flows from the dataset at one-minute intervals along with annotations; it is not subsampled further.
+\paragraph{Model computation settings}
+The D\"IoT adaptation limits peers to 1,000 benign rows per round and uses an approximately 5,000-row aggregate peer prefix plus all \(N\) target fitting rows for symbol fitting. The sequence optimization uses Adam at \(10^{-3}\) and batches of 256. MCDE floors global scales at \(10^{-3}\), uses global scales in modes with fewer than 20 fitting rows, and otherwise floors each within-mode scale at 5\% of the global scale. Its mode-specific empirical tail requires at least 500 reference rows in the mode, with a pooled fallback. Local scores with sampling caps use a deterministic draw from the fitting prefix for each local seed. These settings apply to the benchmark configurations, not to the original implementations of the external systems.

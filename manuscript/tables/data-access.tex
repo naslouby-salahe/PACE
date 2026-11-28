@@ -1,17 +1,18 @@
-\begin{table}[!htbp]
-\centering\small
-\caption{Data access in the executed benchmark. The target's retained benign roles follow chronological 40/20/20/20 proportions. $N$ restricts local fitting within the training role, not total target data access.}
+\begin{table*}[t]
+\centering
+\caption{Data roles for one target in the primary held-out comparison. Fractions refer to each client's retained benign sequence.}
 \label{tab:data-access}
-\begin{tabular}{>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{10cm}}
+\small
+\begin{tabular}{@{}p{0.23\linewidth}p{0.29\linewidth}p{0.42\linewidth}@{}}
 \toprule
-Data role & Function \\
+Information & Observations or summary & Permitted use \\
 \midrule
-Target benign training (40\%) & First $N$ rows fit local detectors; the complete role contributes to pooled preprocessing. \\
-Target benign reference (20\%) & Constructs empirical target-relative evidence for peer and local scores. \\
-Target benign calibration (20\%) & Sets thresholds and calibrates the peer, anchor, and bank unions. \\
-Target benign test (20\%) & Measures held-out false-alert rates. \\
-Target held-out attacks & Evaluates detection only; no target fitting, reference construction, or calibration. \\
-Peer labeled development data & Trains supervised peer classifiers using benign and attack examples. \\
+Stratum-wide scaling & Full benign training roles of peer-pool clients, including the target & Shared per-feature mean and scale for all stages. No attack, reference, calibration, or test rows enter the scaler. \\
+Peer supervision & Each peer's own benign training role and earlier half of each eligible attack capture & Fit the peer classifier offline. Target-specific transfer uses its fixed weights. \\
+Target local fitting \(T_N\) & Earliest \(N\) rows of the first 40\% of benign records & Fit the target's anomaly detectors, rarity scores, and detector on peer-response vectors. \\
+Target reference \(R\) & Next 20\% of benign records & Construct each empirical score reference, including the one used when building peer-response vectors on \(T_N\). \\
+Target calibration \(C\) & Next 20\% of benign records & Choose the three channel multipliers and final thresholds. \\
+Target evaluation & Final 20\% of benign records \(H\) and later halves of eligible attack captures & Estimate held-out false alerts and attack-type detection. Target attack labels have no role in fitting this target's detector. \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

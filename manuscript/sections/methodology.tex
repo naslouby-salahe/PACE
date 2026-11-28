@@ -1,109 +1,113 @@
-\section{PACE methodology} 
-\label{sec:method} 
-Figure~\ref{fig:architecture} depicts the architecture: the supervised branch and the two sets of target-local branches feeding the final decision. Algorithm~\ref{alg:pace} describes the data processing performed prior to scoring and the steps at inference; further details on the scoring functions and choice of quantiles follow.
+\section{PACE methodology}
+\label{sec:method}
 
+PACE combines three kinds of evidence. The peer channel transfers supervised knowledge from compatible environments. The local anchor pools several estimates of departure from benign target behavior. The auxiliary bank retains separate tests for feature rarity and atypical joint responses from the peers. Figure~\ref{fig:architecture} traces the information used to construct these channels and the decisions that are retained after onboarding. Algorithm~\ref{alg:pace} gives the corresponding sequence of operations.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/architecture.pdf}
+\caption{PACE workflow. Offline classifiers are fixed at onboarding. The benign target roles determine the local scores, empirical references, and thresholds used at inference. The three calibrated channels can each flag a record.}
+\label{fig:architecture}
+\end{figure*}
 
-\begin{figure}[!htb]
-\centering 
-\includegraphics[width=0.88\textwidth]{figures/architecture.pdf} 
-\caption{PACE architecture and final decision. Benign target training set, target reference, calibration, and test roles. Features are scaled using all fully-available target benign training roles, and local components fit on the restricted size $N$ target training roles. Attack labels are used only for scoring the detected attacks. IF = isolation forest, LOF = local outlier factor, kNN = $k$-nearest neighbours.}
-\label{fig:architecture} 
-\end{figure} 
+\subsection{Fixed peer models and target-relative evidence}
 
-\subsection{Target-relative evidence} 
-Given an expert score $s$ with corresponding target reference scores $r_1,...,r_n$ and maximum $r_{\max}$, define $d_R=\max(r_{\max}-\textrm{median}_i r_i, 10^{-6})$, and
-\begin{equation} 
-E_R(s)=\begin{cases} 
--\log((1+\sum_{i=1}^n \mathbf{1}(r_i\ge s))/(n+1)), &s \le r_{\max}\\ 
-\log(n+1)+\log(1+(s-r_{\max})/d_R) &s > r_{\max} 
-\end{cases} 
-\label{eq:evidence} 
-\end{equation} 
-Tied values are included in this computation. Scores exceeding the reference maximum are assigned to this score extrapolation instead of being treated as tied. Note that this latter step does not constitute a principled tail estimation procedure with any guarantees of accuracy. Each peer score yields an evidence score $e_k(x) = E_{R,k}(m_k(x))$.
+A peer classifier uses its own benign training data and the development halves of its eligible attack captures. It is a multilayer perceptron with two ReLU hidden layers of widths 64 and 16 and two output logits. Its attack score is the attack logit minus the benign logit, \(m_k(x)\). The target applies the fixed classifier in the same standardized coordinates in which the peer was trained. It does not fine-tune the classifier or estimate its accuracy against target attacks.
 
-
-
-\subsection{Blocks and quantiles} 
-Given the number of calibration samples $M = |C|$ and the parameter $b=250$, $\lfloor M/b\rfloor$ (at least 1) contiguous blocks are constructed (i.e. block sizes will be no more than 1 apart, and preceding blocks take remaining samples if evenly divisible by $b$ is impossible -- these should thus not be interpreted as blocks of exactly 250, e.g. with 350 samples there would be 1 block of size 350). With $C_j$ denoting calibration samples in the $j^{th}$ of these $J$ blocks with size $n_j$, and the evidence scores within a block sorted to obtain $z_{j,(1)},...,z_{j,(n_j)}$, the following is defined for weight $w\in (0,1)$:
-\begin{equation} 
-\tau_z(w) = \max_{j = 1,..., J} z_{j, (1+\lceil(1-w)(n_j-1)\rceil)} 
-\label{eq:threshold} 
-\end{equation} 
-corresponding to the 'higher' empirical quantile and taking the maximum over these blocks. The PACE decision criteria then simply tests whether $z(x) > \tau_z(w)$. With these (fixed) quantiles, at most a $w$ proportion of points within each respective block of calibration data exceed this quantile, i.e. no more than a $w$ block-FPR. This applies to the calibration data themselves only.
-
-\subsection{Separately calibrated experts with joint weights scaling} 
-Consider a collection of $L$ experts and desired block-FPR weight $B$. Assign each $w_{\ell}= B/L$. Then defining a scaled joint alert rule as
+A large peer margin has different implications on different targets. For an oriented expert score \(s(x)\), let \(r_1,\ldots,r_n\) be that expert's scores on the \(n=|R|\) benign target reference records. Write \(r_{\max}=\max_i r_i\) and \(\delta_R=\max(r_{\max}-\operatorname{median}_i r_i,10^{-6})\). The evidence transformation is
 \begin{equation}
- U_{B,\lambda}(x)=\mathbf{1}\!\left\{\exists\ell:
- z_\ell(x)>\tau_{z_\ell}(\lambda w_\ell)\right\}.
- \label{eq:union}
+\label{eq:evidence}
+E_R(z)=
+\begin{cases}
+-\log\!\left(\dfrac{1+\sum_{i=1}^{n}\mathbf{1}\{r_i\ge z\}}{n+1}\right),
+ & z\le r_{\max},\\[4pt]
+\log(n+1)+\log\!\left(1+\dfrac{z-r_{\max}}{\delta_R}\right),
+ & z>r_{\max} .
+\end{cases}
 \end{equation}
-The calibration procedure computes this quantity within each block. It searches upward by factors of $\lambda \in [1,c]$ (by first computing at $2\lambda$ and then repeatedly doubling $\lambda$ until either the target block-wise union-FPR is exceeded or $c$ is reached; returning early if at $c$ the criterion is satisfied, and else bisection-searching for $\lambda$ between the previous feasible and current infeasible values for 20 iterations, returning at the highest feasible lower point found). The implementation sets $c=64$, and if $64 \max_{\ell} w_{\ell} \ge 1$, sets $c = 0.999/\max_{\ell} w_{\ell}$. Note that if this scaled union-FPR at $\lambda=1$ does not satisfy $B$, the procedure simply returns the corresponding initial thresholds and provides no guarantee to subsequently fix (invalid) user-specified $w_\ell$'s. For PACE, the equally split choices guarantee satisfaction of this calibration with $w_\ell$ as described by combining the above fixed-quantile argument and Bonferroni.
+Each reference is specific to the score being transformed. At the largest reference score, the estimator counts each reference score tied at the maximum. Just above that score, the extrapolation branch starts at a higher value. Keeping this discontinuity and the strict threshold comparison is important when reproducing the alerts for tied scores. The first branch counts reference ties in the upper tail and avoids a zero empirical tail frequency. Distinct scores between consecutive reference values can produce the same evidence. The second branch keeps evidence increasing above the observed reference range. Its scale depends on the empirical spread near the upper end, and it serves as an ordering convention for extreme scores. The resulting evidence \(e_k(x)=E_{R,k}(m_k(x))\) indicates how unusual the response of peer \(k\) is on this target. It is an extremeness score whose value depends on the benign reference. For example, with reference scores \((1,2,3,4)\), a score of 3 has evidence \(-\log(3/5)\), since two reference scores meet or exceed it. A score of 5 lies beyond the reference maximum and has evidence \(\log(5)+\log(1+1/1.5)\).
 
-The returned $\lambda$ is purely the result of this numerical procedure on a discrete block-level FPR function and is not viewed as optimally representing the true block-wise FPR over some underlying population. This procedure is then run on each set of peer expert evidence scores, with $B_P$ allocated to this joint FPR of $K$ expert scores. Note that this entails $K$ separately threshold-calibrated score streams feeding the PACE decision, although with a common $\lambda$ that is informed by the \emph{joint} behaviour of these experts - hence unstable experts may exert influence on the FPRs of their co-experts through this mechanism.
+\subsection{Benign-only local scores}
 
-\FloatBarrier 
-\subsection{Fixed anchor score and auxiliary local scores} 
-A composite average of six anomaly-detection methods is created: PCA reconstruction MSE, IF, LOF, mean k-NN distance, histograms, and shrinkage Gaussian. For each, an evidence score is calculated relative to the target reference, and the $6$ resulting evidence scores are then averaged (without transforming this average again). A PCA explaining 95\% of variance with its reconstruction MSE, an IF with 100 trees \cite{liu2008isolation}, an LOF \cite{breunig2000lof} with 20 neighbours, k-NN with an averaged distance over 10 NN (using its learned nearest neighbours structure), and a sum over the neglog smoothed empirical frequency of each sample's bin across features (for each feature with 20 bins constructed equi-distance over the training range and using an additive-one smoothing -- assigning the minimum observed training-range frequency if a test-value lies outside this range) are used. Finally, a regularised Gaussian distance (pseudoinverse with penalty $0.001$ of the target training sample covariance) gives its score (the squared Mahalanobis distance).
+The anchor \(a(x)\) averages six separately transformed scores. PCA uses the mean squared reconstruction error at 95\% explained training variance. Isolation forest and local outlier factor use the negatives of their scoring functions so larger scores indicate greater anomaly \citep{liu2008isolation,breunig2000lof}. The nearest-neighbor detector uses mean distance to ten training neighbors. A featurewise histogram sums the negative log of smoothed bin probabilities, using the smallest fitted probability for out-of-range values. The Gaussian detector uses squared Mahalanobis distance with the pseudoinverse of the oracle-approximating shrinkage covariance plus \(0.001I\). The autoencoder fitted for the comparison arm contributes only to the seven-score mean comparator. With the exception of the training-size cap detailed in Table~\ref{tab:settings}, the score models are fitted on \(T_N\). The reference \(R\) is used subsequently to transform each score. The anchor mean is used directly as a calibration input.
 
-Additionally, 6 bank scores are constructed. Three share scores with elements of the above anchored ensemble, namely the IF, histogram and Gaussian scores. A further two use neglog featurewise scores, and the final score is an IF fit to the peer evidence scores, as follows. First, the sum of feature neglog tail scores is taken in the manner of ECOD:
-\begin{equation} 
-s_{tail}(x) = \sum_{q=1}^d \max\{-\log((A_q(x_q)+1)/(N+1)), -\log((N-C_q(x_q)+1)/(N+1))\}, 
-\label{eq:tail} 
-\end{equation} 
-where $A_q(\cdot)/C_q(\cdot)$ are counting functions over target-training samples for values less-than-or-equal-to / strictly-less-than, respectively. This score is labelled `ECOD sum'. Unlike the original ECOD paper \cite{ecod2022} which takes maxima over the sum of the respective neglog L/R/tail-skew tail scores, here the elementwise max over the feature tails is instead computed and then summed, as described above and in Equation~\ref{eq:tail}. Secondly, for each randomly-chosen (with-replacement) pair of feature indices (sampled $150$ times, and excluding self-comparisons if $d > 1$ and allowing duplicates - note these therefore refer to the number sampled), categorical values are assigned to each sample based on its empirical target-training quantile membership (values are assigned to the left-side index where tied) among $1/8, ..., 7/8$-quantile cuts. After counting occurrences of each such (pair of) category values $h(x)$ and adding a Bayesian additive-half pseudo-count across all possible categories ($8+1$-levels per dimension), the neglog occurrence scores are summed over all sampled feature pairs (dividing by their number). Let $\mathcal P$ be the retained pairs and $h_{uv}(x)$ the training count in the coded cell for pair $(u,v)$.
+The auxiliary bank keeps the isolation forest, histogram, and Gaussian scores as separate experts. These are three of the anchor inputs, so a pronounced response from one of them can contribute directly even when its evidence is diluted in the anchor mean. Three more experts capture different departures.
+
+\paragraph{Marginal rarity}
+For feature \(q\), let \(A_q(v)\) and \(L_q(v)\) count values in \(T_N\) at most and strictly below \(v\), respectively. Following the empirical-distribution approach of ECOD \citep{ecod2022}, the local score sums the greater of the two tail surprisals at each coordinate:
 \begin{equation}
- s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}\sum_{(u,v)\in\mathcal P}
- -\log\frac{h_{uv}(x)+0.5}{N+0.5\times9^2}.
- \label{eq:pair}
+\label{eq:tail}
+\begin{aligned}
+s_{\mathrm{tail}}(x)&=\sum_{q=1}^{d}\max\{-\log p_q^-(x_q),-\log p_q^+(x_q)\},\\
+p_q^-(v)&=(1+A_q(v))/(N+1),\\
+p_q^+(v)&=(1+N-L_q(v))/(N+1).
+\end{aligned}
 \end{equation}
+PACE takes the larger tail within each coordinate before summing. It uses this statistic as a candidate score and ranks it against its own scores on \(R\).
 
-Finally, a 100-tree isolation forest is trained on the vector $\rho(x)$ of the $K$ peer evidence scores on the target training set $x\in T_N$, and its negative forest score is used as its anomaly score. Applying the transformation of Eq~\ref{eq:evidence} with respect to scores on $R$, this final score thus models the collective action of the non-target experts on the target data. No gating decision on experts or changes to the supervised expert score calculation is performed in any case.
+\paragraph{Pairwise rarity}
+The pair expert targets combinations of values whose individual frequencies may be unremarkable. For each feature, it computes the seven interior eighth-quantile cuts of \(T_N\) and removes duplicate cuts. Values tied at a cut enter the lower interval. It draws 150 ordered pairs with replacement and drops self-pairs when \(d>1\). For the resulting list \(\mathcal P\), let \(h_{uv}(x)\) be the training count for the pair of bin codes occupied by \(x\). The score is
+\begin{equation}
+\label{eq:pair}
+s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}
+ \sum_{(u,v)\in\mathcal P}-\log\frac{h_{uv}(x)+0.5}{N+0.5\cdot9^2}.
+\end{equation}
+There are at most eight occupied codes per feature. The denominator uses the implementation's nine-slot allocation per coordinate, including unused cells. As with marginal rarity, the resulting score is transformed against \(R\).
 
+\paragraph{Peer-response rarity}
+The last expert fits an isolation forest to \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for \(x\in T_N\). It learns which combinations of fixed peer responses are ordinary on benign target traffic. It can therefore respond to a distinctive pattern across peers even when the individual responses are modest. Its output is transformed by Eq.~\eqref{eq:evidence} using reference responses obtained with the same fitted forest. This expert is fitted on benign target rows while its input representation depends on supervised peer models. When peers change, their response representation and this expert must be rebuilt.
 
-\subsection{Decision resolution} 
-With $r=a=0.5$, an anchor and complementary local weight are assigned as
-\begin{equation} 
-B_A=\begin{cases} aB_L, & aB_L\ge 1/b\\ B_L,& aB_L < 1/b\end{cases}, B_B = (1-a)B_L,
-\label{eq:allocation} 
-\end{equation} 
-calibrating each of these as a joint criterion (as described above) with the former consisting of a single expert. Denote the respective expert FPRs by $U_P, U_A$ and $U_B$, so the overall PACE decision rule is
-\begin{equation} 
-D(x) = U_P(x) \vee U_A(x) \vee U_B(x). 
-\label{eq:decision} 
-\end{equation} 
-There is no subsequent global calibration of this joint decision. At nominal $\alpha=0.01$ (and with $r=a=0.5$), this corresponds to FPR weights $B_P=0.005$, $B_A=0.005$ and $B_B=0.0025$. Note that this amounts to an \emph{oversplit} of the total desired $\alpha$-budget by a further $0.0025$. Alternatively, all local scores could be jointly considered under a single $\alpha_L$ budget. Doing this at $\alpha=0.01$ gives equivalent performance to PACE to recorded precision\appendixtext{ (with near-identical MP-FPR, see Appendix~\ref{app:inventory})}. As such, the above formulation offers no clear \emph{aggregated} benefit over the single local joint FPR procedure for low nominal $\alpha$, and any divergence at target-level will need to be explored directly. Of course, similar \emph{total} observed FPRs do not rule out differing sample detections / true population-level FPR. At $\alpha = 0.05$, $B_P, B_A, B_B$ become $0.025, 0.0125, 0.0125$. In practice, these FPRs are observed to be lower than the total implied by their sum due to overlapping decision regions and rounding of attainable block-level FPRs (at most $Bn_j$ detections per block), but this alone is insufficient to justify the above weighting. The quantile resolution of each individual local score (without joint $\lambda$ adjustment) may permit $w(n_j-1)$ (strictly greater than) detections per block -- depending on block size -- so the above is simply a heuristic resolution rule ensuring that the weighted-quantile criterion is applicable (with $1/b$) to all local scores.
+\subsection{Cross-fitted threshold selection}
 
-The protected anchor preserves a separate local decision, but does not guarantee non-inferiority against the benchmark mean-ensemble detector (consisting of 7 evidence score means including an autoencoder and using a different threshold procedure).
+For any channel, let \(z_1,\ldots,z_J\) be its evidence scores and \(B\) its nominal false-positive allocation. Assign \(w_j=B/J\) to expert \(j\). Given a nonempty subset \(S\) of calibration records, denote its size by \(m\) and the sorted scores of expert \(j\) on it by \(z_{j,S,(1)},\ldots,z_{j,S,(m)}\). At multiplier \(\lambda\), the threshold is
+\begin{equation}
+\label{eq:threshold}
+\begin{aligned}
+ u_j(\lambda)&=\min\{\lambda w_j,0.999\},\\
+ k_j(S,\lambda)&=1+\left\lceil(1-u_j(\lambda))(m-1)\right\rceil,\\
+ \tau_j(S,\lambda)&=z_{j,S,(k_j(S,\lambda))}.
+\end{aligned}
+\end{equation}
+A test uses strict exceedance, so records tied at the threshold do not alert. Keeping different \(z_j\) and \(\tau_j\) exposes separate peer decisions. Scaling the shares together accounts for the overlap between detected benign records without assuming independence.
 
-\subsection{Model fitting / computation requirements} 
-Peer experts comprise 2-hidden layer MLPs with widths $\{64,16\}$ and ReLUs, and class-balanced two-class (attack vs. rest) logistic losses. All parameters were updated using Adam for 8 epochs at a batch size of 256 and learning rate $10^{-3}$. Local scores were then computed on $T_N$ for $N$ as defined; except 8000 points were used for the local IF and k-NN constructions. Scores (and quantiles) are then fixed at inference -- the test procedure thus performs no dynamic updating.
+Divide \(C\) into five contiguous nonempty folds \(C_f\), as equally sized as possible, and evaluate thresholds fitted on \(C\setminus C_f\) on each omitted fold. With \(F=5\), the calibration criterion is
+\begin{equation}
+\label{eq:union}
+\begin{aligned}
+ U_{S,\lambda}(x)&=\mathbf{1}\!\left\{\exists j:\ z_j(x)>\tau_j(S,\lambda)\right\},\\
+ Q_B(\lambda)&=\frac{1}{F}\sum_{f=1}^{F}
+ \frac{1}{|C_f|}\sum_{x\in C_f}U_{C\setminus C_f,\lambda}(x).
+\end{aligned}
+\end{equation}
+The folds have equal weight even when their sizes differ by one record. This use of complements is cross-fitting within the calibration role. It does not impose a forecasting order on the folds. Because the thresholds are nonincreasing functions of \(\lambda\), the held-out fold mean is a nondecreasing step function. If \(Q_B(1/64)>B\), the procedure returns \(1/64\). If \(Q_B(64)\le B\), it returns 64. Otherwise, it retains a feasible lower endpoint and an infeasible upper endpoint for 20 bisection steps on the log scale. It uses the geometric mean of the endpoints as the next candidate. The final thresholds are \(\tau_j(C,\widehat\lambda)\), evaluated on all calibration rows at the selected multiplier.
 
-Inference-time complexity involves the $K$ peer classifier inferences in addition to the collection of local scores (one of which is another model trained on $K$ inputs). Each peer net requires $64d + 1138$ trainable parameters, for input size $d$. While not a direct estimate of filesize / network transfer / run-time speed / compute-energy-cost / on-device space, the above is provided solely to provide intuition over the size of the required model parameters.
+\paragraph{Worked example}
+A two-expert channel with \(B=0.20\) and four folds of five rows illustrates the search with fewer rows than the production configuration. The score sequences are provided in \ref{app:calibration}. Each expert begins with share 0.10. At \(\lambda=1/64\) and \(0.5\) the fold rates are \(0,0.2,0.2,0\), with mean 0.10. At \(\lambda=1\) they are \(0,0.4,0.4,0\), with mean 0.20. At \(\lambda=2\) they are \(0.2,0.4,0.6,0.2\), with mean 0.35. The search returns \(\widehat\lambda\simeq1.4285704\), at which the fold mean is 0.20. On the full 20-row set, Eq.~\eqref{eq:threshold} selects zero-based index \(\lceil(1-0.14285704)\cdot19\rceil=17\). Both experts have threshold 18, so \((18,17)\) would remain below or at both thresholds, while \((18,19)\) would alert. The nominal budget is met on the fold mean for this example. The rate in an individual fold can be higher, and the rate on subsequent benign traffic can differ.
 
+\subsection{Channel allocations and final decision}
 
+For nominal budget \(\alpha\), \(r=0.5\) reserves part of the budget for local evidence, and \(a_0=0.5\) specifies the anchor's share of that reserve:
+\begin{equation}
+\label{eq:allocation}
+\begin{aligned}
+ B_P&=(1-r)\alpha,\\
+ B_A&=a_0r\alpha,\qquad B_B=(1-a_0)r\alpha .
+\end{aligned}
+\end{equation}
+The \(K\) peer scores share \(B_P\), the single anchor uses \(B_A\), and the six bank scores share \(B_B\). The three allocations sum to \(\alpha\), including at \(\alpha=0.01\), where they are \(0.005,0.0025,0.0025\). The calibration search is run separately on each channel. Writing \(\widehat U_P,\widehat U_A,\widehat U_B\) for the fitted unions, the alert decision is
+\begin{equation}
+\label{eq:decision}
+ D(x)=\widehat U_P(x)\lor\widehat U_A(x)\lor\widehat U_B(x).
+\end{equation}
+The final OR does not have a fourth threshold. The sum of realized channel rates bounds the realized total rate, with overlapping alerts counted only once in the total. The nominal allocations bound neither the separately refitted channel rates nor the future joint rate. With finite calibration samples, small shares may select the largest observed score. Even the lower search endpoint can miss the desired fold-averaged budget. Dependence between experts and changes in the distribution of benign traffic can also affect the observed rate. These properties distinguish this empirical procedure from finite-sample conformal control.
 
-
-\FloatBarrier 
-\begin{table}[!htbp] 
-\centering 
-\begin{minipage}{0.96\textwidth} 
-\hrule\smallskip 
-\refstepcounter{algorithm}\textbf{Algorithm \thealgorithm. PACE pre- and inference steps}\label{alg:pace} 
-\smallskip\hrule\smallskip 
-\small 
-\textbf{Pre-input: } Pretrained peer classifiers, target local classes $T_N,R,C$, target nominal FPR level $\alpha$, $r=0.5, a=0.5$, and block-size parameter $b=250$.
-\begin{enumerate} 
-\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt} 
-\item Compute peer class differences on $T_N,R,C$, and compute their scores $E_{R,k}$ as in \ref{eq:evidence} (with ties, and extrapolated if greater than reference maximum).
-\item Fit local score calculations (and ECOD, ECOD pairs) on $T_N$, as well as an IF over the set of peer evidence scores (transformed to target-reference on $R$). Compute the average (6-scores) anchor, and set aside the remaining (6) local scores.
-\item Divide $C$ into (minimum 1) $\lfloor M/b \rfloor$ balanced contiguous groups of local scores. Obtain individual local quantiles per Eq.~\ref{eq:threshold}.
-\item Determine $B_P$ and $B_L$, then $B_A$ and $B_B$ following Eq.~\ref{eq:allocation}.
-\item Compute block-wise FPRs and associated quantiles for each set of scores ($\{peer\}$, anchor, $\{other\}$), using $\textsc{CalibrateUnion}$. Record these local score-quantiles. 
-\item Repeat calculation of local score calculations (on $x$) for test, and determine if $x$ is scored as attack by \emph{any} of the $K$ peers, anchor score, or auxiliary local score set. Note that no global threshold is calculated here.
-\end{enumerate} 
-\textbf{CalibrateUnion} (score matrix $Z$, target block-FPR $B$): Set initial equal-weight $w_\ell$ and obtain $z$-score quantiles for $\lambda=1$. Search up to $c=64$ (or $c=0.999/\max w_\ell$) over $\lambda$, beginning with $2$ and increasing until the max-block union-FPR exceeds $B$; else return current $w_\ell$. Once exceeded, perform 20 bisections to return the feasible lower point.
-\smallskip\hrule 
-\end{minipage} 
-\end{table} 
+\begin{algorithm*}[t]
+\caption{PACE preparation, target onboarding, and inference}
+\label{alg:pace}
+\begin{enumerate}
+\item \textbf{Offline.} Estimate the shared benign standardization specified in Section~\ref{sec:problem}. Fit one supervised classifier per eligible peer in that feature space.
+\item \textbf{Onboarding.} Exclude the target's own classifier. Apply the fixed peers to \(T_N\), \(R\), and \(C\), and construct their evidence with Eq.~\eqref{eq:evidence}. Fit the local scores on \(T_N\), including the forest on peer-response vectors. Transform the local score outputs relative to \(R\), then form the anchor mean and bank.
+\item \textbf{Calibration.} Allocate the channel budgets using Eq.~\eqref{eq:allocation}. Use Eqs.~\eqref{eq:threshold} and \eqref{eq:union} for the five-fold multiplier search per channel and refit its thresholds on \(C\).
+\item \textbf{Inference.} Standardize a new record, compute peer and local evidence using the stored models and references, and apply the strict threshold exceedances and OR in Eq.~\eqref{eq:decision}.
+\end{enumerate}
+\end{algorithm*}
