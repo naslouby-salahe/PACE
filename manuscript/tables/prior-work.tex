@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Methodological comparison of information requirements and decision mechanisms, not a performance ranking. None of the external systems was rerun in this study.}
+\label{tab:prior}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{7.1cm}}
+\toprule
+Method & Source-model supervision & Target information used \\
+\midrule
+MCDE~\cite{yue2026mcde} & Labeled benign and known-attack training; benign-mode fitting & Benign reference and threshold sets; trusted target benign recalibration in device transfer. \\
+Kitsune~\cite{kitsune2018} & Unsupervised autoencoders; training traffic assumed benign & Initial local traffic for feature grouping and reconstruction learning. \\
+D\"IoT~\cite{diot2019} & Benign device-type sequence learning across clients & Local device traffic and device type; threshold study uses benign and attack evaluation traffic. \\
+OSDN~\cite{osdn2024} & Labeled source benign and attack categories & Unlabeled target traffic, potentially including unknown attacks; heterogeneous feature spaces. \\
+PACE & Labeled benign and attack data at peers & Trusted benign fitting, reference, and calibration roles; pooled benign preprocessing. \\
+\midrule
+Method & Fusion or adaptation mechanism & Calibration or final decision \\
+\midrule
+MCDE & Supervised score plus distance to benign modes & Benign-tail alignment and branch allocation; separate final fused-score threshold. \\
+Kitsune & Ensemble reconstruction errors feed an output autoencoder & Threshold on output reconstruction error; the paper discusses application-dependent threshold choices. \\
+D\"IoT & Federated aggregation of device-type sequence models & Low packet-symbol probabilities identify anomalies; their fraction in a packet window triggers an alert. \\
+OSDN & Heterogeneous projections and open-set domain alignment & Shared classifier trained on known classes and generated unknown examples. \\
+PACE & Retained peer experts plus local anchor and expert bank & Separate peer, anchor, and bank calibration; final alert OR without aggregate recalibration. \\
+\bottomrule
+\end{tabular}
+\end{table}
