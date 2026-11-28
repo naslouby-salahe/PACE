@@ -1,0 +1,53 @@
+alpha,local_rows,comparator,targets,forward_matched_targets,reverse_matched_targets,common_matched_targets,forward_gain_on_common,reverse_gain_on_common,reverse_gain_on_forward_unmatched,comparator_nominal_false_alert_matched_targets,comparator_nominal_false_alert_unmatched_targets
+0.01,100,Mean-ensemble local branch (block-maximum calibration),58,28,57,28,0.030052,0.036422,0.018239,0.032585,0.025941
+0.05,100,Mean-ensemble local branch (block-maximum calibration),58,52,54,51,0.021607,0.023610,0.000055,0.062240,0.013239
+0.01,400,Mean-ensemble local branch (block-maximum calibration),58,32,58,32,0.022380,0.029664,0.042506,0.037380,0.019314
+0.05,400,Mean-ensemble local branch (block-maximum calibration),58,55,54,52,0.024865,0.029835,0.004954,0.065901,0.022005
+0.01,100,Mean-ensemble local branch (same calibration as PACE),58,46,57,46,0.012347,0.015803,0.039154,0.036476,0.046921
+0.05,100,Mean-ensemble local branch (same calibration as PACE),58,56,57,56,0.020242,0.020680,0.000147,0.074316,0.026459
+0.01,400,Mean-ensemble local branch (same calibration as PACE),58,48,58,48,0.018074,0.022233,0.061727,0.038194,0.042800
+0.05,400,Mean-ensemble local branch (same calibration as PACE),58,56,57,55,0.023495,0.025389,-0.010108,0.084168,0.034369
+0.01,100,PACE with in-sample block-maximum calibration,58,44,58,44,-0.001273,0.002487,0.015953,0.037637,0.005332
+0.05,100,PACE with in-sample block-maximum calibration,58,58,57,57,0.000845,0.003185,,0.052056,
+0.01,400,PACE with in-sample block-maximum calibration,58,47,58,47,0.000844,0.001999,0.019029,0.036108,0.002473
+0.05,400,PACE with in-sample block-maximum calibration,58,58,55,55,0.003401,0.005545,,0.053811,
+0.01,100,PACE with resolution-aware blocks,58,58,58,58,0.003370,0.000529,,0.034733,
+0.05,100,PACE with resolution-aware blocks,58,58,57,57,0.000845,0.003160,,0.052056,
+0.01,400,PACE with resolution-aware blocks,58,58,58,58,0.001991,0.000793,,0.035257,
+0.05,400,PACE with resolution-aware blocks,58,58,55,55,0.003401,0.005508,,0.053811,
+0.01,100,PACE with pooled conformal-rank calibration,58,58,58,58,0.002779,0.007964,,0.037309,
+0.05,100,PACE with pooled conformal-rank calibration,58,58,54,54,0.004718,0.002710,,0.072181,
+0.01,400,PACE with pooled conformal-rank calibration,58,58,58,58,0.010149,0.010285,,0.037793,
+0.05,400,PACE with pooled conformal-rank calibration,58,58,55,55,0.009906,0.006731,,0.075472,
+0.01,100,PACE with anchor collapse,58,47,58,47,0.011959,0.011244,0.027626,0.035909,0.049771
+0.05,100,PACE with anchor collapse,58,58,58,58,0.000022,-0.000022,,0.071806,
+0.01,400,PACE with anchor collapse,58,47,58,47,0.018162,0.022908,0.037435,0.039175,0.039213
+0.05,400,PACE with anchor collapse,58,58,58,58,0.000357,-0.000357,,0.078031,
+0.01,100,PACE with forward-chaining cross-fitted calibration,58,56,58,56,-0.000922,0.002075,0.049488,0.038408,0.000784
+0.05,100,PACE with forward-chaining cross-fitted calibration,58,58,54,54,0.005043,0.001854,,0.068455,
+0.01,400,PACE with forward-chaining cross-fitted calibration,58,56,58,56,0.001110,0.004355,0.000010,0.037851,0.000821
+0.05,400,PACE with forward-chaining cross-fitted calibration,58,58,54,54,0.002583,0.002488,,0.073576,
+0.01,100,PACE without the Gaussian bank expert,58,56,58,56,0.000154,0.000371,0.000117,0.037970,0.082651
+0.05,100,PACE without the Gaussian bank expert,58,58,58,58,-0.000856,-0.000562,,0.067812,
+0.01,400,PACE without the Gaussian bank expert,58,55,58,55,-0.000540,0.000816,-0.023848,0.037941,0.059630
+0.05,400,PACE without the Gaussian bank expert,58,56,58,56,0.000645,0.002016,-0.011154,0.078483,0.034250
+0.01,100,PACE with hierarchical family budgets,58,58,58,58,-0.000207,-0.000035,,0.039165,
+0.05,100,PACE with hierarchical family budgets,58,58,58,58,-0.000162,-0.000274,,0.067867,
+0.01,400,PACE with hierarchical family budgets,58,58,58,58,-0.001117,-0.002070,,0.038782,
+0.05,400,PACE with hierarchical family budgets,58,58,58,58,0.001464,0.000831,,0.076432,
+0.01,100,PACE with second-order bank aggregation,58,46,57,46,-0.001266,0.002640,0.029212,0.036610,0.049661
+0.05,100,PACE with second-order bank aggregation,58,56,57,56,0.005028,0.002198,0.000002,0.068566,0.026706
+0.01,400,PACE with second-order bank aggregation,58,48,58,48,0.008375,0.012195,0.011110,0.037055,0.043634
+0.05,400,PACE with second-order bank aggregation,58,55,57,54,0.005092,0.004302,0.002336,0.077992,0.043093
+0.01,100,KitNET,58,37,54,36,0.307153,0.408383,0.282752,0.041478,0.015328
+0.05,100,KitNET,58,48,53,47,0.220017,0.259534,0.343786,0.108237,0.113390
+0.01,400,KitNET,58,35,54,33,0.278288,0.304418,0.128502,0.034799,0.006476
+0.05,400,KitNET,58,47,52,45,0.190514,0.203187,-0.068755,0.103534,0.012500
+0.01,100,DIoT (flow-symbol adaptation),58,32,53,30,0.272365,0.330344,0.453966,0.037746,0.013299
+0.05,100,DIoT (flow-symbol adaptation),58,44,50,41,0.266053,0.279024,0.341194,0.070773,0.035658
+0.01,400,DIoT (flow-symbol adaptation),58,36,55,36,0.239452,0.275427,0.435628,0.030973,0.013507
+0.05,400,DIoT (flow-symbol adaptation),58,45,52,42,0.264930,0.278901,0.277005,0.087018,0.049518
+0.01,100,MCDE (primary-source adaptation),58,31,52,31,0.066369,0.070156,0.228767,0.026428,0.050402
+0.05,100,MCDE (primary-source adaptation),58,48,52,47,0.056999,0.064820,0.285953,0.084956,0.057634
+0.01,400,MCDE (primary-source adaptation),58,32,51,31,0.120221,0.101455,0.193537,0.051186,0.031894
+0.05,400,MCDE (primary-source adaptation),58,47,49,42,0.063675,0.085332,0.129526,0.085541,0.087166

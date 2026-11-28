@@ -1,0 +1,183 @@
+stratum,target,method,phase,processed_rows,seconds,seconds_sd,rows_per_second,peak_python_memory_mb,model_bytes
+IoT-23,1-1,PACE,"Offline training (once, shared)",50000,0.117992,0.000000,423758.8,8.846397,27946
+IoT-23,1-1,PACE,Per-target onboarding fit,50000,0.112107,0.001981,446002.7,0.699412,1110054
+IoT-23,1-1,PACE,Per-target calibration,50000,0.235461,0.011694,212349.2,16.319926,150505
+IoT-23,1-1,PACE,Inference,50000,0.694417,0.011635,72002.9,58.430420,25078739
+IoT-23,1-1,KitNET,Per-target onboarding fit,50000,0.572917,0.030356,87272.6,0.043781,5443
+IoT-23,1-1,KitNET,Per-target calibration,50000,0.001694,0.000048,29508285.7,0.006013,21
+IoT-23,1-1,KitNET,Inference,50000,0.041225,0.000251,1212869.7,17.612152,400161
+IoT-23,1-1,MCDE (primary-source adaptation),"Offline training (once, shared)",50000,1.100651,0.000000,45427.7,31.062095,366478
+IoT-23,1-1,MCDE (primary-source adaptation),Per-target onboarding fit,50000,0.004983,0.000014,10034289.8,0.285868,8885
+IoT-23,1-1,MCDE (primary-source adaptation),Inference,50000,0.403459,0.010593,123928.5,418.626638,400161
+IoT-23,1-1,DIoT (flow-symbol adaptation),"Offline training (once, shared)",50000,3.344294,0.000000,14950.8,17.657839,226841
+IoT-23,1-1,DIoT (flow-symbol adaptation),Per-target onboarding fit,50000,0.248277,0.013509,201387.7,7.058953,2398526
+IoT-23,1-1,DIoT (flow-symbol adaptation),Inference,50000,3.034939,0.077626,16474.8,880.482702,400161
+IoT-23,3-1,PACE,"Offline training (once, shared)",13889,0.681569,0.000000,20378.0,30.404617,27946
+IoT-23,3-1,PACE,Per-target onboarding fit,13889,0.120660,0.009775,115108.8,0.713870,1194407
+IoT-23,3-1,PACE,Per-target calibration,13889,0.012279,0.001664,1131158.1,0.388950,42163
+IoT-23,3-1,PACE,Inference,13889,0.088423,0.018127,157074.7,14.721107,3902337
+IoT-23,3-1,KitNET,Per-target onboarding fit,13889,0.992006,0.189011,14000.9,0.043781,6463
+IoT-23,3-1,KitNET,Per-target calibration,13889,0.000034,0.000004,404365170.3,0.006440,21
+IoT-23,3-1,KitNET,Inference,13889,0.011089,0.000123,1252529.8,6.211304,111273
+IoT-23,3-1,MCDE (primary-source adaptation),"Offline training (once, shared)",13889,1.078487,0.000000,12878.2,31.445642,366281
+IoT-23,3-1,MCDE (primary-source adaptation),Per-target onboarding fit,13889,0.003540,0.000249,3923814.7,0.285686,8885
+IoT-23,3-1,MCDE (primary-source adaptation),Inference,13889,0.075335,0.007079,184364.3,116.053823,111273
+IoT-23,3-1,DIoT (flow-symbol adaptation),"Offline training (once, shared)",13889,3.177628,0.000000,4370.9,17.658606,226841
+IoT-23,3-1,DIoT (flow-symbol adaptation),Per-target onboarding fit,13889,0.201210,0.004179,69027.2,7.058923,2398526
+IoT-23,3-1,DIoT (flow-symbol adaptation),Inference,13889,0.798056,0.091282,17403.5,244.581554,111273
+TON_IoT,192.168.1.1,PACE,"Offline training (once, shared)",49722,0.334130,0.000000,148810.5,18.113091,24362
+TON_IoT,192.168.1.1,PACE,Per-target onboarding fit,49722,0.111365,0.003977,446476.0,0.673834,962823
+TON_IoT,192.168.1.1,PACE,Per-target calibration,49722,0.020442,0.000468,2432349.5,2.139606,149653
+TON_IoT,192.168.1.1,PACE,Inference,49722,0.185176,0.002025,268512.2,52.051620,11365200
+TON_IoT,192.168.1.1,KitNET,Per-target onboarding fit,49722,0.570742,0.035400,87118.2,0.029629,4883
+TON_IoT,192.168.1.1,KitNET,Per-target calibration,49722,0.000248,0.000014,200349481.9,0.006088,21
+TON_IoT,192.168.1.1,KitNET,Inference,49722,0.036655,0.001998,1356501.8,17.135681,397937
+TON_IoT,192.168.1.1,MCDE (primary-source adaptation),"Offline training (once, shared)",49722,0.813478,0.000000,61122.7,25.556557,367683
+TON_IoT,192.168.1.1,MCDE (primary-source adaptation),Per-target onboarding fit,49722,0.003861,0.000551,12876442.3,0.242910,7205
+TON_IoT,192.168.1.1,MCDE (primary-source adaptation),Inference,49722,0.282894,0.002205,175761.7,335.870611,397937
+TON_IoT,192.168.1.1,DIoT (flow-symbol adaptation),"Offline training (once, shared)",49722,2.754246,0.000000,18052.9,16.834125,225049
+TON_IoT,192.168.1.1,DIoT (flow-symbol adaptation),Per-target onboarding fit,49722,0.160992,0.007110,308847.8,5.691684,2396734
+TON_IoT,192.168.1.1,DIoT (flow-symbol adaptation),Inference,49722,3.555127,0.190706,13986.0,705.639138,397937
+TON_IoT,192.168.1.152,PACE,"Offline training (once, shared)",36885,0.644298,0.000000,57248.4,24.134666,24362
+TON_IoT,192.168.1.152,PACE,Per-target onboarding fit,36885,0.162985,0.023221,226309.2,0.572856,387066
+TON_IoT,192.168.1.152,PACE,Per-target calibration,36885,0.022688,0.000632,1625766.1,1.469983,111142
+TON_IoT,192.168.1.152,PACE,Inference,36885,0.143748,0.005620,256594.1,38.578758,8373840
+TON_IoT,192.168.1.152,KitNET,Per-target onboarding fit,36885,0.622106,0.011208,59290.5,0.029629,5368
+TON_IoT,192.168.1.152,KitNET,Per-target calibration,36885,0.000469,0.000256,78659640.7,0.006036,21
+TON_IoT,192.168.1.152,KitNET,Inference,36885,0.028621,0.000677,1288747.6,14.135483,295241
+TON_IoT,192.168.1.152,MCDE (primary-source adaptation),"Offline training (once, shared)",36885,0.906676,0.000000,40681.6,25.406626,367699
+TON_IoT,192.168.1.152,MCDE (primary-source adaptation),Per-target onboarding fit,36885,0.004231,0.000238,8718569.3,0.242954,4885
+TON_IoT,192.168.1.152,MCDE (primary-source adaptation),Inference,36885,0.263403,0.007130,140032.7,166.131844,295241
+TON_IoT,192.168.1.152,DIoT (flow-symbol adaptation),"Offline training (once, shared)",36885,3.039696,0.000000,12134.4,16.834625,225047
+TON_IoT,192.168.1.152,DIoT (flow-symbol adaptation),Per-target onboarding fit,36885,0.222848,0.004196,165516.3,5.691692,2396734
+TON_IoT,192.168.1.152,DIoT (flow-symbol adaptation),Inference,36885,2.377471,0.089363,15514.4,523.460847,295241
+Gotham 2025,iotsim-air-quality-1,PACE,"Offline training (once, shared)",21447,0.644039,0.000000,33300.8,45.357216,28458
+Gotham 2025,iotsim-air-quality-1,PACE,Per-target onboarding fit,21447,0.105166,0.001540,203934.9,0.724964,1257342
+Gotham 2025,iotsim-air-quality-1,PACE,Per-target calibration,21447,0.010446,0.000418,2053047.4,0.445449,64810
+Gotham 2025,iotsim-air-quality-1,PACE,Inference,21447,0.079969,0.002589,268191.5,22.145561,4126196
+Gotham 2025,iotsim-air-quality-1,KitNET,Per-target onboarding fit,21447,1.196186,0.038549,17929.5,0.046047,9269
+Gotham 2025,iotsim-air-quality-1,KitNET,Per-target calibration,21447,0.000123,0.000072,174604336.2,0.006306,21
+Gotham 2025,iotsim-air-quality-1,KitNET,Inference,21447,0.024962,0.000221,859182.9,14.136322,171737
+Gotham 2025,iotsim-air-quality-1,MCDE (primary-source adaptation),"Offline training (once, shared)",21447,1.003476,0.000000,21372.7,29.579049,366635
+Gotham 2025,iotsim-air-quality-1,MCDE (primary-source adaptation),Per-target onboarding fit,21447,0.006336,0.000783,3385172.7,0.291880,9125
+Gotham 2025,iotsim-air-quality-1,MCDE (primary-source adaptation),Inference,21447,0.177906,0.005416,120552.6,184.115934,171737
+Gotham 2025,iotsim-air-quality-1,DIoT (flow-symbol adaptation),"Offline training (once, shared)",21447,2.436010,0.000000,8804.2,18.119269,227097
+Gotham 2025,iotsim-air-quality-1,DIoT (flow-symbol adaptation),Per-target onboarding fit,21447,0.239443,0.028129,89570.6,7.254235,2398782
+Gotham 2025,iotsim-air-quality-1,DIoT (flow-symbol adaptation),Inference,21447,1.445260,0.095742,14839.5,388.147262,171737
+Gotham 2025,iotsim-building-monitor-1,PACE,"Offline training (once, shared)",75659,0.184304,0.000000,410512.2,13.514908,28458
+Gotham 2025,iotsim-building-monitor-1,PACE,Per-target onboarding fit,75659,0.117687,0.006036,642885.6,0.781218,1586156
+Gotham 2025,iotsim-building-monitor-1,PACE,Per-target calibration,75659,0.010970,0.000784,6896668.7,0.663394,227479
+Gotham 2025,iotsim-building-monitor-1,PACE,Inference,75659,0.296060,0.001136,255552.9,77.550919,13196685
+Gotham 2025,iotsim-building-monitor-1,KitNET,Per-target onboarding fit,75659,1.246205,0.010682,60711.5,0.046047,9485
+Gotham 2025,iotsim-building-monitor-1,KitNET,Per-target calibration,75659,0.000178,0.000018,425712245.4,0.006059,21
+Gotham 2025,iotsim-building-monitor-1,KitNET,Inference,75659,0.128267,0.015601,589854.7,49.706329,605435
+Gotham 2025,iotsim-building-monitor-1,MCDE (primary-source adaptation),"Offline training (once, shared)",75659,1.014847,0.000000,74552.1,29.681724,366530
+Gotham 2025,iotsim-building-monitor-1,MCDE (primary-source adaptation),Per-target onboarding fit,75659,0.004074,0.000072,18570962.8,0.291836,9125
+Gotham 2025,iotsim-building-monitor-1,MCDE (primary-source adaptation),Inference,75659,0.688143,0.078609,109946.6,649.417486,605435
+Gotham 2025,iotsim-building-monitor-1,DIoT (flow-symbol adaptation),"Offline training (once, shared)",75659,2.290168,0.000000,33036.4,18.120091,227097
+Gotham 2025,iotsim-building-monitor-1,DIoT (flow-symbol adaptation),Per-target onboarding fit,75659,0.263830,0.023435,286771.3,7.254235,2398760
+Gotham 2025,iotsim-building-monitor-1,DIoT (flow-symbol adaptation),Inference,75659,6.490161,0.269559,11657.5,1369.270941,605435
+CTU-13,CTU13-scenario-01,PACE,"Offline training (once, shared)",16078,0.138571,0.000000,116027.0,8.055008,28970
+CTU-13,CTU13-scenario-01,PACE,Per-target onboarding fit,16078,0.116943,0.006733,137486.1,0.695229,1097804
+CTU-13,CTU13-scenario-01,PACE,Per-target calibration,16078,0.040305,0.001773,398906.1,2.792317,48739
+CTU-13,CTU13-scenario-01,PACE,Inference,16078,0.128926,0.005595,124707.2,18.013573,6701761
+CTU-13,CTU13-scenario-01,KitNET,Per-target onboarding fit,16078,0.942025,0.043439,17067.5,0.048374,7463
+CTU-13,CTU13-scenario-01,KitNET,Per-target calibration,16078,0.000283,0.000045,56713788.8,0.006079,21
+CTU-13,CTU13-scenario-01,KitNET,Inference,16078,0.015726,0.000297,1022357.7,7.669601,128785
+CTU-13,CTU13-scenario-01,MCDE (primary-source adaptation),"Offline training (once, shared)",16078,0.971086,0.000000,16556.7,30.260402,363562
+CTU-13,CTU13-scenario-01,MCDE (primary-source adaptation),Per-target onboarding fit,16078,0.003974,0.000207,4045544.2,0.297937,9365
+CTU-13,CTU13-scenario-01,MCDE (primary-source adaptation),Inference,16078,0.100366,0.007562,160194.0,141.819418,128785
+CTU-13,CTU13-scenario-01,DIoT (flow-symbol adaptation),"Offline training (once, shared)",16078,4.155271,0.000000,3869.3,24.908387,227353
+CTU-13,CTU13-scenario-01,DIoT (flow-symbol adaptation),Per-target onboarding fit,16078,0.227022,0.004044,70821.4,7.449548,2399038
+CTU-13,CTU13-scenario-01,DIoT (flow-symbol adaptation),Inference,16078,0.743347,0.039816,21629.2,298.830243,128785
+CTU-13,CTU13-scenario-02,PACE,"Offline training (once, shared)",11824,0.161092,0.000000,73398.9,10.715729,28970
+CTU-13,CTU13-scenario-02,PACE,Per-target onboarding fit,11824,0.132890,0.004458,88975.7,0.710052,1179765
+CTU-13,CTU13-scenario-02,PACE,Per-target calibration,11824,0.021828,0.001398,541683.0,0.863102,35977
+CTU-13,CTU13-scenario-02,PACE,Inference,11824,0.074696,0.002130,158294.6,12.820786,4081559
+CTU-13,CTU13-scenario-02,KitNET,Per-target onboarding fit,11824,1.076319,0.096080,10985.6,0.048374,7897
+CTU-13,CTU13-scenario-02,KitNET,Per-target calibration,11824,0.000074,0.000007,159325183.9,0.006127,21
+CTU-13,CTU13-scenario-02,KitNET,Inference,11824,0.013549,0.000440,872665.7,6.108414,94753
+CTU-13,CTU13-scenario-02,MCDE (primary-source adaptation),"Offline training (once, shared)",11824,1.179443,0.000000,10025.1,30.992007,364576
+CTU-13,CTU13-scenario-02,MCDE (primary-source adaptation),Per-target onboarding fit,11824,0.005913,0.000139,1999825.8,0.297894,9365
+CTU-13,CTU13-scenario-02,MCDE (primary-source adaptation),Inference,11824,0.065727,0.000569,179894.9,104.236013,94753
+CTU-13,CTU13-scenario-02,DIoT (flow-symbol adaptation),"Offline training (once, shared)",11824,4.759056,0.000000,2484.5,25.697403,227351
+CTU-13,CTU13-scenario-02,DIoT (flow-symbol adaptation),Per-target onboarding fit,11824,0.383226,0.039023,30853.9,7.449496,2399038
+CTU-13,CTU13-scenario-02,DIoT (flow-symbol adaptation),Inference,11824,0.619808,0.054638,19076.9,219.764568,94753
+N-BaIoT,Danmini_Doorbell,PACE,"Offline training (once, shared)",108079,1.449915,0.000000,74541.6,183.673355,68403
+N-BaIoT,Danmini_Doorbell,PACE,Per-target onboarding fit,108079,0.102531,0.003583,1054105.4,1.261263,1506627
+N-BaIoT,Danmini_Doorbell,PACE,Per-target calibration,108079,0.043803,0.002102,2467397.3,2.716660,324748
+N-BaIoT,Danmini_Doorbell,PACE,Inference,108079,0.846109,0.015583,127736.5,112.369270,23366344
+N-BaIoT,Danmini_Doorbell,KitNET,Per-target onboarding fit,108079,1.594236,0.017729,67793.6,0.407948,19308
+N-BaIoT,Danmini_Doorbell,KitNET,Per-target calibration,108079,0.000331,0.000020,326736863.8,0.005993,21
+N-BaIoT,Danmini_Doorbell,KitNET,Inference,108079,0.350494,0.005006,308362.2,98.188934,864795
+N-BaIoT,Danmini_Doorbell,MCDE (primary-source adaptation),"Offline training (once, shared)",108079,2.405171,0.000000,44936.1,83.391976,487015
+N-BaIoT,Danmini_Doorbell,MCDE (primary-source adaptation),Per-target onboarding fit,108079,0.005899,0.000204,18322867.9,0.768442,27845
+N-BaIoT,Danmini_Doorbell,MCDE (primary-source adaptation),Inference,108079,2.945637,0.052813,36691.2,2857.347128,864795
+N-BaIoT,Danmini_Doorbell,DIoT (flow-symbol adaptation),"Offline training (once, shared)",108079,6.173474,0.000000,17507.0,70.374755,247063
+N-BaIoT,Danmini_Doorbell,DIoT (flow-symbol adaptation),Per-target onboarding fit,108079,0.289588,0.019693,373216.4,22.488610,2418750
+N-BaIoT,Danmini_Doorbell,DIoT (flow-symbol adaptation),Inference,108079,11.331426,2.018344,9538.0,6072.295084,864795
+N-BaIoT,Ecobee_Thermostat,PACE,"Offline training (once, shared)",102623,1.506281,0.000000,68130.1,193.498886,68403
+N-BaIoT,Ecobee_Thermostat,PACE,Per-target onboarding fit,102623,0.124707,0.001205,822910.7,1.261219,1877332
+N-BaIoT,Ecobee_Thermostat,PACE,Per-target calibration,102623,0.019521,0.001567,5257045.4,0.904294,308380
+N-BaIoT,Ecobee_Thermostat,PACE,Inference,102623,0.652610,0.006221,157250.2,106.083626,20921801
+N-BaIoT,Ecobee_Thermostat,KitNET,Per-target onboarding fit,102623,1.468815,0.026452,69867.9,0.407948,18312
+N-BaIoT,Ecobee_Thermostat,KitNET,Per-target calibration,102623,0.000125,0.000026,822073519.7,0.006178,21
+N-BaIoT,Ecobee_Thermostat,KitNET,Inference,102623,0.371049,0.010739,276575.0,82.274193,821147
+N-BaIoT,Ecobee_Thermostat,MCDE (primary-source adaptation),"Offline training (once, shared)",102623,2.549641,0.000000,40250.0,82.988777,483967
+N-BaIoT,Ecobee_Thermostat,MCDE (primary-source adaptation),Per-target onboarding fit,102623,0.009754,0.002237,10521239.3,0.768442,27845
+N-BaIoT,Ecobee_Thermostat,MCDE (primary-source adaptation),Inference,102623,2.874295,0.389622,35703.7,2712.988218,821147
+N-BaIoT,Ecobee_Thermostat,DIoT (flow-symbol adaptation),"Offline training (once, shared)",102623,4.790477,0.000000,21422.3,70.374960,247065
+N-BaIoT,Ecobee_Thermostat,DIoT (flow-symbol adaptation),Per-target onboarding fit,102623,0.318707,0.030998,321998.4,22.488610,2418728
+N-BaIoT,Ecobee_Thermostat,DIoT (flow-symbol adaptation),Inference,102623,9.561928,0.799591,10732.5,5765.756290,821147
+UNSW IoT-attack flows G1,00166cab6b88,PACE,"Offline training (once, shared)",14196,0.192623,0.000000,73698.2,4.681274,17194
+UNSW IoT-attack flows G1,00166cab6b88,PACE,Per-target onboarding fit,14196,0.114808,0.010481,123650.4,0.675294,418123
+UNSW IoT-attack flows G1,00166cab6b88,PACE,Per-target calibration,14196,0.066027,0.002109,215002.3,3.556750,43030
+UNSW IoT-attack flows G1,00166cab6b88,PACE,Inference,14196,0.080121,0.017252,177182.0,15.106613,3222550
+UNSW IoT-attack flows G1,00166cab6b88,KitNET,Per-target onboarding fit,14196,0.461898,0.071371,30734.0,0.012302,2562
+UNSW IoT-attack flows G1,00166cab6b88,KitNET,Per-target calibration,14196,0.000871,0.000439,16295152.4,0.006096,21
+UNSW IoT-attack flows G1,00166cab6b88,KitNET,Inference,14196,0.005266,0.000124,2695747.2,5.479797,113729
+UNSW IoT-attack flows G1,00166cab6b88,MCDE (primary-source adaptation),"Offline training (once, shared)",14196,0.672086,0.000000,21122.3,14.197401,362416
+UNSW IoT-attack flows G1,00166cab6b88,MCDE (primary-source adaptation),Per-target onboarding fit,14196,0.010880,0.002301,1304790.9,0.140810,3845
+UNSW IoT-attack flows G1,00166cab6b88,MCDE (primary-source adaptation),Inference,14196,0.134931,0.016542,105209.7,50.684690,113729
+UNSW IoT-attack flows G1,00166cab6b88,DIoT (flow-symbol adaptation),"Offline training (once, shared)",14196,2.189218,0.000000,6484.5,7.355576,221465
+UNSW IoT-attack flows G1,00166cab6b88,DIoT (flow-symbol adaptation),Per-target onboarding fit,14196,0.371224,0.062263,38241.0,2.957360,2393150
+UNSW IoT-attack flows G1,00166cab6b88,DIoT (flow-symbol adaptation),Inference,14196,0.692665,0.039375,20494.8,104.423296,113729
+UNSW IoT-attack flows G1,50c7bf005639,PACE,"Offline training (once, shared)",14156,0.230720,0.000000,61355.7,4.690681,17194
+UNSW IoT-attack flows G1,50c7bf005639,PACE,Per-target onboarding fit,14156,0.130950,0.013950,108102.4,0.659957,330633
+UNSW IoT-attack flows G1,50c7bf005639,PACE,Per-target calibration,14156,0.065889,0.002346,214847.3,3.563662,42910
+UNSW IoT-attack flows G1,50c7bf005639,PACE,Inference,14156,0.063014,0.009727,224649.0,15.068436,3222456
+UNSW IoT-attack flows G1,50c7bf005639,KitNET,Per-target onboarding fit,14156,0.337671,0.014687,41922.4,0.012249,2450
+UNSW IoT-attack flows G1,50c7bf005639,KitNET,Per-target calibration,14156,0.000689,0.000112,20554280.3,0.006021,21
+UNSW IoT-attack flows G1,50c7bf005639,KitNET,Inference,14156,0.005199,0.000511,2722835.5,4.384537,113409
+UNSW IoT-attack flows G1,50c7bf005639,MCDE (primary-source adaptation),"Offline training (once, shared)",14156,0.547864,0.000000,25838.5,14.133067,362644
+UNSW IoT-attack flows G1,50c7bf005639,MCDE (primary-source adaptation),Per-target onboarding fit,14156,0.003582,0.000107,3951434.6,0.140810,2645
+UNSW IoT-attack flows G1,50c7bf005639,MCDE (primary-source adaptation),Inference,14156,0.077023,0.002450,183789.2,33.803205,113409
+UNSW IoT-attack flows G1,50c7bf005639,DIoT (flow-symbol adaptation),"Offline training (once, shared)",14156,2.006221,0.000000,7056.1,7.355373,221463
+UNSW IoT-attack flows G1,50c7bf005639,DIoT (flow-symbol adaptation),Per-target onboarding fit,14156,0.043418,0.006519,326037.9,2.957360,2393128
+UNSW IoT-attack flows G1,50c7bf005639,DIoT (flow-symbol adaptation),Inference,14156,0.611456,0.025643,23151.3,104.128971,113409
+UNSW IoT-attack flows G2,0017882b9a25,PACE,"Offline training (once, shared)",8836,0.163086,0.000000,54180.0,2.929710,16170
+UNSW IoT-attack flows G2,0017882b9a25,PACE,Per-target onboarding fit,8836,0.109465,0.001986,80719.5,0.764679,940021
+UNSW IoT-attack flows G2,0017882b9a25,PACE,Per-target calibration,8836,0.040158,0.000340,220033.3,2.237109,26950
+UNSW IoT-attack flows G2,0017882b9a25,PACE,Inference,8836,0.034833,0.000274,253670.4,9.425735,2024815
+UNSW IoT-attack flows G2,0017882b9a25,KitNET,Per-target onboarding fit,8836,0.288485,0.017303,30628.9,0.011501,2226
+UNSW IoT-attack flows G2,0017882b9a25,KitNET,Per-target calibration,8836,0.000390,0.000034,22670051.0,0.006059,21
+UNSW IoT-attack flows G2,0017882b9a25,KitNET,Inference,8836,0.002684,0.000165,3291701.1,2.761002,70849
+UNSW IoT-attack flows G2,0017882b9a25,MCDE (primary-source adaptation),"Offline training (once, shared)",8836,0.521259,0.000000,16951.3,12.713656,361991
+UNSW IoT-attack flows G2,0017882b9a25,MCDE (primary-source adaptation),Per-target onboarding fit,8836,0.004728,0.000413,1868676.0,0.122499,3365
+UNSW IoT-attack flows G2,0017882b9a25,MCDE (primary-source adaptation),Inference,8836,0.053707,0.001646,164522.8,27.502899,70849
+UNSW IoT-attack flows G2,0017882b9a25,DIoT (flow-symbol adaptation),"Offline training (once, shared)",8836,1.763727,0.000000,5009.8,6.380198,220953
+UNSW IoT-attack flows G2,0017882b9a25,DIoT (flow-symbol adaptation),Per-target onboarding fit,8836,0.096801,0.014841,91280.2,2.566735,2392638
+UNSW IoT-attack flows G2,0017882b9a25,DIoT (flow-symbol adaptation),Inference,8836,0.396524,0.022120,22283.7,56.367751,70849
+UNSW IoT-attack flows G2,44650d56ccd3,PACE,"Offline training (once, shared)",8773,0.144091,0.000000,60885.0,2.942688,16170
+UNSW IoT-attack flows G2,44650d56ccd3,PACE,Per-target onboarding fit,8773,0.127341,0.016025,68893.5,0.829345,1315129
+UNSW IoT-attack flows G2,44650d56ccd3,PACE,Per-target calibration,8773,0.044626,0.000803,196590.4,2.239292,26761
+UNSW IoT-attack flows G2,44650d56ccd3,PACE,Inference,8773,0.037317,0.001052,235091.2,9.365334,2024141
+UNSW IoT-attack flows G2,44650d56ccd3,KitNET,Per-target onboarding fit,8773,0.255850,0.017673,34289.6,0.011501,2005
+UNSW IoT-attack flows G2,44650d56ccd3,KitNET,Per-target calibration,8773,0.000713,0.000215,12296983.4,0.006097,21
+UNSW IoT-attack flows G2,44650d56ccd3,KitNET,Inference,8773,0.003328,0.000226,2636505.4,2.607697,70345
+UNSW IoT-attack flows G2,44650d56ccd3,MCDE (primary-source adaptation),"Offline training (once, shared)",8773,0.616227,0.000000,14236.6,12.853861,361767
+UNSW IoT-attack flows G2,44650d56ccd3,MCDE (primary-source adaptation),Per-target onboarding fit,8773,0.007108,0.000571,1234213.4,0.122412,3365
+UNSW IoT-attack flows G2,44650d56ccd3,MCDE (primary-source adaptation),Inference,8773,0.094600,0.011106,92737.6,27.309196,70345
+UNSW IoT-attack flows G2,44650d56ccd3,DIoT (flow-symbol adaptation),"Offline training (once, shared)",8773,1.907261,0.000000,4599.8,6.378392,220953
+UNSW IoT-attack flows G2,44650d56ccd3,DIoT (flow-symbol adaptation),Per-target onboarding fit,8773,0.253845,0.005361,34560.5,2.566735,2392638
+UNSW IoT-attack flows G2,44650d56ccd3,DIoT (flow-symbol adaptation),Inference,8773,0.364236,0.004331,24086.0,55.965816,70345
