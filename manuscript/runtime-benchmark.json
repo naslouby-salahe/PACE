@@ -154,5 +154,165 @@
     "references": 6400654,
     "target_total": 9018308
   },
-  "validation": "Exact thresholds and full replay mask versus production; exact attack-type TPRs and FPR versus verified artifact; exact batch masks versus full replay."
+  "validation": "Exact thresholds and full replay mask versus production; exact attack-type TPRs and FPR versus verified artifact; exact batch masks versus full replay.",
+  "pace_only": {
+    "fixture": {
+      "stratum": "IOT_23",
+      "target": "1-1",
+      "seed": 31,
+      "local_fit_rows": 400,
+      "reference_rows": 40000,
+      "calibration_rows": 40000,
+      "query_rows": 50000,
+      "features": 36,
+      "peers": 10,
+      "nominal_fpr": 0.05,
+      "campaign": "outputs/campaigns/iot_23/2f7f67026b8ff3f94bd43799d4716c20dca10be56a940b1e5d5fc6b863b6a151/results.json",
+      "content_digest": "ad8625160897ce68f366d6d295435a40a31149102d357dba43d586a9476b767d",
+      "split_digest": "d1ac7019232fcceeb4f66168b9b589a44aa5b22252619844293214101aadf20c"
+    },
+    "environment": {
+      "cpu_model": "AMD Ryzen 5 7600 6-Core Processor",
+      "available_ram_kib": 36949192,
+      "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "packages": {
+        "numpy": "2.5.3",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "torch": "2.11.0+cu128"
+      },
+      "threads": 1,
+      "warmups_per_operation": 1,
+      "repetitions": 5
+    },
+    "offline": {
+      "shared_scaler": {
+        "median_s": 0.03326005999952031,
+        "min_s": 0.03239123699859192,
+        "max_s": 0.24366194100002758
+      },
+      "peer_library": {
+        "median_s": 1.5660066559994448,
+        "min_s": 1.5363299189993995,
+        "max_s": 1.6189713509993453
+      },
+      "each_peer": {
+        "3-1": {
+          "median_s": 0.09903257999940251,
+          "min_s": 0.0948102549991745,
+          "max_s": 0.1652505359998031
+        },
+        "34-1": {
+          "median_s": 0.07643224099956569,
+          "min_s": 0.07135527999889746,
+          "max_s": 0.09058542400089209
+        },
+        "35-1": {
+          "median_s": 0.6588375480005197,
+          "min_s": 0.6472837260007509,
+          "max_s": 0.713813394000681
+        },
+        "36-1": {
+          "median_s": 0.1441663539990259,
+          "min_s": 0.13276952799969877,
+          "max_s": 0.16606093300106295
+        },
+        "48-1": {
+          "median_s": 0.10022389699952328,
+          "min_s": 0.0927645770007075,
+          "max_s": 0.10993711999981315
+        },
+        "49-1": {
+          "median_s": 0.08742685800098116,
+          "min_s": 0.08454762699875573,
+          "max_s": 0.09598059699965233
+        },
+        "60-1": {
+          "median_s": 0.07973309999943012,
+          "min_s": 0.07040496899935533,
+          "max_s": 0.09146919900013017
+        },
+        "7-1": {
+          "median_s": 0.12452306399973168,
+          "min_s": 0.11243201599972963,
+          "max_s": 0.14005049299885286
+        },
+        "8-1": {
+          "median_s": 0.03236773899880063,
+          "min_s": 0.03077656799905526,
+          "max_s": 0.0371852089992899
+        },
+        "9-1": {
+          "median_s": 0.1447775399992679,
+          "min_s": 0.12443292900024971,
+          "max_s": 0.1670618749994901
+        }
+      }
+    },
+    "onboarding": {
+      "fit_and_evidence": {
+        "median_s": 1.6121592429990415,
+        "min_s": 1.5541141359990434,
+        "max_s": 1.7163903889995709
+      },
+      "calibration": {
+        "median_s": 0.22401615499984473,
+        "min_s": 0.21125581100022828,
+        "max_s": 0.26143283499914105
+      },
+      "full": {
+        "median_s": 1.880713950999052,
+        "min_s": 1.8542895179998595,
+        "max_s": 2.239912409999306
+      }
+    },
+    "inference": {
+      "1": {
+        "median_s": 0.02660150799965777,
+        "min_s": 0.026379106000604224,
+        "max_s": 0.02755501299907337,
+        "rows_per_second": 37.59185381568838
+      },
+      "256": {
+        "median_s": 0.031141669000135153,
+        "min_s": 0.030228871999497642,
+        "max_s": 0.031873940000878065,
+        "rows_per_second": 8220.497109480195
+      },
+      "4096": {
+        "median_s": 0.08422503800102277,
+        "min_s": 0.08321935999993002,
+        "max_s": 0.08966319799947087,
+        "rows_per_second": 48631.619494790386
+      },
+      "50000": {
+        "median_s": 0.9304698760006431,
+        "min_s": 0.8741448799992213,
+        "max_s": 0.9972963029995299,
+        "rows_per_second": 53736.29097473913
+      }
+    },
+    "state_bytes_pickle_protocol_5": {
+      "scaler": 787,
+      "per_peer": [
+        27858,
+        27858,
+        27858,
+        27858,
+        27858,
+        27858,
+        27858,
+        27858,
+        27858,
+        27858
+      ],
+      "peers": 277661,
+      "references": 6080601,
+      "target_total": 8667639
+    },
+    "validation": "Exact thresholds and full held-out record decision mask versus verified seven-score implementation; exact attack-type TPRs and FPR versus protected results; exact batch masks versus full decision mask. Computational path omits the autoencoder model and reference row and does not compute its reconstruction score or transformed evidence.",
+    "scope": "PACE six-feature-score path using the same benchmark, retaining the shared mean-local control's autoencoder only for untimed equivalence checks.",
+    "measurement_procedure": "Repeat the existing benchmark with the original PCA, isolation forest, LOF, nearest-neighbor, histogram and Mahalanobis fitting and scoring operations in their original order. Omit the autoencoder fit, reconstruction score and calibration/reference evidence row. Take the mean of the six feature evidence rows for the anchor. Preserve the three shared feature ranks within the bank, the rarity and peer-response estimators, and all calibration and decision logic. Retain the original seven-row evaluator for untimed equivalence checks."
+  }
 }

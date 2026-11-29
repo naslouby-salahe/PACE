@@ -1,5 +1,5 @@
-- Fixed peer models receive separate thresholds from benign target traffic.
-- Cross-fitting calibrates thresholds separately for three alert channels.
-- Matched-FPR detection gains over the mean local ensemble are 2.61–3.29 points.
-- Evaluation spans 58 targets from six corpora with 100 or 400 local fitting rows.
-- Near-ceiling detection limits gains in five additional IoT-23 captures.
+- PACE calibrates fixed supervised peer decisions using benign target traffic.
+- Three channels retain complementary feature and peer-response evidence.
+- Matched-FPR gains cut macro-weighted missed detection by 18–26%.
+- Low-FPR peer-fusion contrasts support separate peer decisions in two corpora.
+- Additional IoT-23 captures show near-saturated control performance.

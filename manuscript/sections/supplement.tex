@@ -1,20 +1,23 @@
 \section{Calibration example inputs}
 \label{app:calibration}
 
-The first expert's calibration evidence in the worked example, in row order, is
+Each row gives the evidence of both experts in one omitted fold, in observation order.
 \[
- (3,17,8,12,1,\ 19,5,14,10,2,\ 20,7,16,4,11,\ 9,18,6,13,15).
+\begin{array}{@{}ccc@{}}
+ \text{Fold} & \text{Expert 1} & \text{Expert 2}\\
+ \hline
+ 1 & (3,17,8,12,1) & (12,4,18,1,9)\\
+ 2 & (19,5,14,10,2) & (15,6,20,3,13)\\
+ 3 & (20,7,16,4,11) & (8,17,2,11,19)\\
+ 4 & (9,18,6,13,15) & (5,14,10,7,16)
+\end{array}
 \]
-The second expert's evidence is
-\[
- (12,4,18,1,9,\ 15,6,20,3,13,\ 8,17,2,11,19,\ 5,14,10,7,16).
-\]
-Each successive group of five entries defines one held-out fold. The order matters to the fold allocation. For instance, if the first fold is held out at \(\lambda=1\), each sorted complement has \(m=15\) and the index in Eq.~\eqref{eq:threshold} is \(1+\lceil0.9(14)\rceil=14\). The corresponding thresholds are 19 and 19. The first fold has no strict exceedance of either threshold.
+The order matters to the fold allocation. For instance, if the first fold is held out at \(\lambda=1\), each sorted complement has \(m=15\) and the index in Eq.~\eqref{eq:threshold} is \(1+\lceil0.9(14)\rceil=14\). The corresponding thresholds are 19 and 19. The first fold has no strict exceedance of either threshold.
 
 \section{Dataset inputs and feature construction}
 \label{app:data}
 
-The adapter inputs appear in Table~\ref{tab:dataset-inputs}. The adapters apply the signed log transform \(\operatorname{sgn}(v)\log(1+|v|)\) to numerical features before the shared scaler. Dataset-specific filtering and sampling are applied before eligible retained rows are ordered and partitioned. The source manifests identify the files used by each verified run.
+Table~\ref{tab:dataset-inputs} describes the evaluated feature representations and access sources. Numerical features receive the transformation \(\operatorname{sgn}(v)\log(1+|v|)\) before shared standardization. Filtering and retention precede ordering and partitioning within each client.
 
 \begin{table*}[t]
 \centering
@@ -25,7 +28,7 @@ The adapter inputs appear in Table~\ref{tab:dataset-inputs}. The adapters apply 
 \toprule
 Corpus & Evaluated data and features & Access source \\
 \midrule
-IoT-23 & Labeled Zeek connection records from the small traffic archive. The adapter constructs 36 features and keeps captures as tasks. & Stratosphere IPS release and archive version identified by \citep{garcia2020iot23}. \\
+IoT-23 & Labeled Zeek connection records from the small traffic archive. Capture-level tasks use 36 connection features. & \href{https://www.stratosphereips.org/datasets-iot23}{Stratosphere IPS IoT-23 release} \citep{garcia2020iot23}. \\
 TON\_IoT & Network flow records grouped by destination host, with 29 features. Operating-system and telemetry subsets are outside this comparison. & \href{https://research.unsw.edu.au/projects/toniot-datasets}{UNSW TON\_IoT project} \citep{moustafa2021ton}. \\
 Gotham & Per-device captures from the processed data, with 37 features including whole-second traffic summaries. Eight clients are present, seven of them evaluated. & Distributed capture release and dataset description \citep{belarbi2025gothamdata,belarbi2026descriptor}. \\
 CTU-13 & Argus flow files corresponding to botnet scenarios, with 38 features. Rows labeled background are excluded. & \href{https://www.stratosphereips.org/datasets-ctu13}{Stratosphere IPS CTU-13 archive} \citep{garcia2014ctu}. \\
@@ -35,11 +38,10 @@ UNSW IoT attack flows & Annotated minute-level device traffic statistics. The fe
 \end{tabularx}
 \end{table*}
 
-Within IoT-23 and CTU-13, the adapters limit the number of benign and attack rows retained from large captures. The TON\_IoT adapter uses host-specific limits and attack-specific sampling. Gotham limits benign records per client and attack records per type. The transformation and retention code is common to all benchmark variants within each stratum. These steps mean that the evaluated sequence is a sequence of retained features, which can differ from the distribution of packets or alerts in the original continuous capture.
+IoT-23 uses reservoirs of up to 200,000 benign and 60,000 malicious records per detailed label and capture, before merging malicious labels into attack types. In captures above \(1.5\times10^9\) bytes, each label group above 20,000 rows per million-row block is thinned to 2\% without replacement before reservoir sampling. TON\_IoT retains up to 150,000 benign records per selected host and 60,000 per host and attack type. In each two-million-row source block, host and label groups use a 60,000-row intermediate reservoir. Groups above 20,000 rows are thinned to 3\% of their original size, subject to that capacity. CTU-13 retains up to 200,000 benign and 60,000 attack records per scenario. Gotham retains up to 200,000 benign records per capture and 40,000 per attack type after constructing whole-second features. UNSW minute records receive labels from the supplied nonoverlapping annotation intervals and retain source order. All compared methods within a stratum use the same retained features.
 
-\section{Additional comparisons and reproducibility}
+\section{Supplementary experimental analyses}
 \label{app:extra}
-\label{app:repro}
 
 Table~\ref{tab:external-nominal} gives the nominal values of the external adaptations. The FPR differences at nominal \(\alpha\) motivate reporting Table~\ref{tab:external} as the primary external contrast. Nominal comparisons include all 58 tasks. At matched rates, each pair contributes only supported tasks.
 
@@ -61,42 +63,67 @@ The threshold grid, stated as percent of benign records, is
 \[
  0.05,\ 0.1,\ 0.25,\ 0.5,\ 1,\ 2,\ 3.5,\ 5,\ 7.5,\ 10,\ 15,\ 25.
 \]
-The public code snapshot in the availability statement contains \path{uv.lock} and the primary configuration \path{configs/default.yaml}. Prepare the archives in Table~\ref{tab:dataset-inputs}, set \path{runtime.raw_data_root}, and use an empty runtime output directory. The following commands prepare the environment, check the inputs, run both cohorts, and produce their reports.
-{\small
-\begin{verbatim}
-uv sync --locked
-uv run pace preflight
-uv run pace run all
-uv run pace run iot_23_fresh
-uv run pace report
-uv run pace report --population confirmation
-\end{verbatim}
-}
-The configuration specifies learning seeds 31--33 and one numerical thread, and derives a seed for each source model and target fit. Artifacts carry source, preprocessing, split, implementation, configuration, and content digests. The per-seed curves are generated locally by the runs. The separate exploratory family and preprocessing studies used development data and independent settings.
-
-The accompanying \path{manuscript/scripts/generate_figures.py} reconstructs the primary matched estimates and plots from verified artifacts and checks gains, counts, and intervals against the reports. The scripts \path{check_frontier_sensitivity.py}, \path{peer_fusion_diagnostic.py}, and \path{benchmark_runtime.py} reproduce the additional diagnostics. The script \path{check_family_clustering.py} uses the archived nominal family contrasts and resamples whole targets. The bootstrap seed for these diagnostics is 314159. The two-corpus replay checks artifact digests, loads the corresponding preprocessed cache, and verifies the unchanged PACE curve at every grid point and the fused arms at both nominal budgets before using the added curves.
+The primary learning seeds are 31--33. Seeds for supervised source training and target-local fitting are derived deterministically from the learning seed, client identity, and fitting stage. The numerical workload uses one thread. The paired analyses average detection differences across seeds within target and resample targets within corpus for 95\% intervals. Primary and supplementary matched analyses use bootstrap seed 314159, as does the target-clustered family analysis. The 2,000-draw target--family bootstrap uses seed 2718281. Development analyses of withheld-family supervision and target-free scaling use earlier data roles and separate seeds as described in Section~\ref{sec:protocol-history}.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Sensitivity of the matched comparison with the same-calibration control. Each rate \(f\) contributes its own supported set. Gains are percentage points, and counts are supported targets out of 58.}
+\caption{Sensitivity at neighboring realized FPRs. Cells show gain in percentage points, 95\% paired interval, and the supported target count \(n\). Table~\ref{tab:primary} gives \(f=\alpha\).}
 \label{tab:neighborhood}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{rr r r r r r r}
+\begin{tabular}{@{}rrll@{}}
 \toprule
-& & \multicolumn{2}{c}{\(f=\alpha/2\)} & \multicolumn{2}{c}{\(f=\alpha\)} & \multicolumn{2}{c}{\(f=2\alpha\)}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
-\(\alpha\) (\%) & \(N\) & Gain & Count & Gain & Count & Gain & Count\\
+\(\alpha\) (\%) & \(N\) & \(f=\alpha/2\) & \(f=2\alpha\)\\
 \midrule
 \input{tables/support-neighborhood}
 \end{tabular}
 \end{table}
 
-\paragraph{Alternative frontier readings}
-First, interpolating the observed points without a running maximum preserves all four primary gains, intervals, and supported counts to the reported precision. Second, for each method, take its best observed TPR among grid settings with realized FPR at or below \(f\). Every primary target and seed still has a feasible point. At \(f=1\%\), the gains for \(N=100,400\) are 3.25 [2.36, 4.11] and 3.05 [1.26, 5.55] points. At \(f=5\%\), they are 2.55 [0.84, 4.48] and 2.73 [0.59, 5.30]. No target loses more than one point in these readings. The grid analysis enforces a common cap, and the attained rates can differ below it. Both approaches still use labeled test outcomes to estimate a trade-off.
+\paragraph{Alternative operating-point estimates}
+Interpolation without the running maximum preserves all four primary estimates, intervals, and counts at the displayed precision. A separate analysis maximizes observed TPR subject to the strict realized-FPR cap for each method, target, and seed. It starts with the original matched cohorts. For every target and all three learning seeds in each cohort, both methods attain a measured operating point at or below the cap. Thus the counts remain 33, 33, 48, and 47. The half-record tolerance applies to primary cohort membership and raw interpolation. The observed-point cap uses the measured FPR directly. Table~\ref{tab:feasible} gives the resulting positive gains, with no target loss greater than one percentage point. Selecting the point with highest observed TPR uses held-out attack labels, so the comparison describes retrospective trade-offs.
 
-\paragraph{Operating sensitivity and ablation scope}
-The collapse contrast uses \(b=250\) as a resolution trigger only for the alternative. It allocates all \(r\alpha\) to the anchor and drops the bank when \mbox{\(b\,a_0r\alpha<1\)}. The deployed PACE calibration does not use this block-size criterion. The contrast uses the same cross-fitted threshold algorithm and is therefore distinct from the in-sample block-maximum variant. The latter uses the maximum of empirical block quantiles. Resolution-aware blocks enlarge blocks for small shares. The pooled conformal-rank variant changes the empirical rank. The forward-chained variant calibrates each omitted fold from earlier records instead of the full complement. The Gaussian-removal, family-budget, and second-order variants change membership or the bank rule under the same cross-fitted calibration. Separate nominal ablations remove each of the feature, rarity, or response families, remove the anchor, combine the local tiers, replace relative response features by margins, reduce the reserve, or fuse peer scores. The peer-only rule spends the entire nominal budget with in-sample calibration. The recorded Bonferroni comparator uses fixed marginal shares for peers with an in-sample mean-local rule, so its nominal contrast also changes the local channel. The local-only rule uses the block-maximum threshold on the mean local ensemble. These nominal arms can spend different realized FPRs and are interpreted accordingly.
+\begin{table}[t]
+\centering
+\small
+\caption{Observed operating points on the primary matched cohorts. Both methods satisfy the common realized-FPR cap, and their attained rates may differ below it. Gains and paired intervals are in percentage points.}
+\label{tab:feasible}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Cap (\%) & \(N\) & Targets & Gain & 95\% interval\\
+\midrule
+1 & 100 & 33 & 3.25 & \([2.36,4.11]\)\\
+1 & 400 & 33 & 3.05 & \([1.26,5.55]\)\\
+5 & 100 & 48 & 2.55 & \([0.84,4.48]\)\\
+5 & 400 & 47 & 2.73 & \([0.59,5.30]\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Calibration outcomes}
+We reconstruct peer and local evidence using the original fitting and evaluation protocol. We classify each search by the omitted-fold criterion at \(1/64\) and at the selected multiplier. An infeasible fallback has \(Q_B(1/64)>B\). A feasible lower-endpoint selection, if observed, satisfies \(Q_B(1/64)\le B\). Table~\ref{tab:cal-outcomes} gives the primary nominal counts. Over the full 12-budget grid, fallback occurs in 1,096 peer, 694 anchor, and 1,268 bank calibrations out of 4,176 per channel, counting both local fitting sizes. The same peer channel is used at both sizes. The lowest budget, 0.05\%, gives 109--154 fallbacks per channel and fitting size. At 25\%, all calibrations have a feasible multiplier. No feasible lower-endpoint return occurs anywhere on the grid.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Calibration search outcomes per channel, out of 174 target--seed outcomes in each setting. The four counts give feasible interior, upper endpoint, feasible lower endpoint, and infeasible lower-endpoint fallback, in that order.}
+\label{tab:cal-outcomes}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+\(\alpha\) (\%) & \(N\) & Peer & Anchor & Bank\\
+\midrule
+1 & 100 & 116/3/0/55 & 150/3/0/21 & 108/3/0/63\\
+1 & 400 & 116/3/0/55 & 149/3/0/22 & 100/3/0/71\\
+5 & 100 & 160/5/0/9 & 165/3/0/6 & 159/3/0/12\\
+5 & 400 & 160/5/0/9 & 168/3/0/3 & 157/3/0/14\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Component contrasts}
+The anchor-collapse alternative drops the bank and assigns the full local allowance \(r\alpha\) to the anchor when \mbox{\(250\,a_0r\alpha<1\)}. It retains the cross-fitted calibration procedure. The in-sample block-maximum variant thresholds each expert at the maximum of its contiguous-block quantiles. The resolution-aware variant uses block length \(\max\{250,\lceil2/B\rceil\}\) for channel budget \(B\). The pooled conformal-rank variant selects the \(\lfloor u_j(\lambda)(|C|+1)\rfloor\)th largest score on \(C\), clipping the rank to the interval from 1 to \(|C|\). Its fitted criterion counts ties at the threshold, and evaluation uses strict exceedance. Forward chaining fits each fold's thresholds from preceding observations and evaluates folds with an available prefix.
+
+Other contrasts preserve the cross-fitted rule. They remove the Gaussian score from the bank, distribute the bank allowance equally across its three expert families and then among their members, or calibrate the second-largest bank score as a single expert. Nominal ablations remove each feature, rarity, or response family, remove the anchor, combine the two local tiers, use margins for the response expert, reduce the local reserve, or fuse peer evidence. The peer-only variant uses the full nominal budget with in-sample calibration. The Bonferroni comparison assigns fixed marginal peer shares and uses a block-maximum mean-local channel. The local-only variant applies a block-maximum threshold to the mean-local ensemble. These comparisons share nominal budgets and can differ in realized FPR.
 
 \paragraph{Model computation settings}
-The D\"IoT adaptation limits peers to 1,000 benign rows per round and uses an approximately 5,000-row aggregate peer prefix plus all \(N\) target fitting rows for symbol fitting. The sequence optimization uses Adam at \(10^{-3}\) and batches of 256. MCDE floors global scales at \(10^{-3}\), uses global scales in modes with fewer than 20 fitting rows, and otherwise floors each within-mode scale at 5\% of the global scale. Its mode-specific empirical tail requires at least 500 reference rows in the mode, with a pooled fallback. Local scores with sampling caps use a deterministic draw from the fitting prefix for each local seed. These settings apply to the benchmark configurations, not to the original implementations of the external systems.
+The D\"IoT adaptation limits peers to 1,000 benign rows per round and uses an approximately 5,000-row aggregate peer prefix plus all \(N\) target fitting rows for symbol fitting. The sequence optimization uses Adam at \(10^{-3}\) and batches of 256. The MCDE adaptation floors global coordinate scales at the larger of \(10^{-3}\) and 5\% of the median training standard deviation among coordinates with deviation above \(10^{-6}\). The floor is \(10^{-3}\) if that set is empty. Modes with fewer than 20 fitting records use the global scales. In larger modes, each coordinate scale is floored at 5\% of its global scale. Its mode-specific empirical tail requires at least 500 reference rows in the mode, with a pooled fallback. The supervised fit samples equally from benign and attack classes, with replacement if the smaller class has too few records for the selected size. Local scores with sampling caps use a deterministic draw from the fitting prefix for each local seed. These settings describe the benchmark adaptations.

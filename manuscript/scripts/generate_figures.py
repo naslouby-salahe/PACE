@@ -123,9 +123,9 @@ def interval(gains: TargetGains) -> NDArray[np.float64]:
     return np.quantile(samples, [0.025, 0.975])
 
 
-def percent(value: float | str) -> str:
-    rounded = f"{100 * float(value):.2f}"
-    return "0.00" if rounded == "-0.00" else rounded
+def percent(value: float | str, digits: int = 2) -> str:
+    rounded = f"{100 * float(value):.{digits}f}"
+    return f"{0:.{digits}f}" if float(rounded) == 0 else rounded
 
 
 def rows_file(name: str, rows: list[list[str | int]]) -> None:
@@ -201,7 +201,7 @@ def checked_tables(grouped: Campaign) -> GainsByCell:
                     else:
                         external.append(
                             [
-                                {"KITNET": "KitNET", "DIOT": "DIoT", "MCDE": "MCDE"}[method],
+                                {"KITNET": "KitNET", "DIOT": r"D\"IoT", "MCDE": "MCDE"}[method],
                                 *columns,
                                 f"{harm}/{severe}",
                             ]
@@ -227,6 +227,7 @@ def finish(fig: Figure, name: str) -> None:
 def primary_gains(gains: GainsByCell) -> None:
     fig, ax = plt.subplots(figsize=(3.55, 2.04))
     fig.subplots_adjust(left=0.23, right=0.84, bottom=0.22, top=0.86)
+    eligible = len(table("census"))
     for row, cell in enumerate(CELLS):
         obs = gains[cell]
         estimate = 100 * np.mean(list(obs.values()))
@@ -243,11 +244,16 @@ def primary_gains(gains: GainsByCell) -> None:
             zorder=3,
         )
         ax.text(
-            1.12, row, str(len(obs)), transform=ax.get_yaxis_transform(), ha="center", va="center"
+            1.13,
+            row,
+            f"{len(obs)}/{eligible}",
+            transform=ax.get_yaxis_transform(),
+            ha="center",
+            va="center",
         )
-    ax.axvline(0, color=".37", linestyle="--", lw=0.8)
+    ax.axvline(0, color=".37", linestyle="--", lw=0.85)
     ax.set(
-        xlim=(-0.14, 5.55),
+        xlim=(-0.25, 5.65),
         ylim=(3.48, -0.5),
         xticks=range(6),
         xlabel="Matched TPR gain (percentage points)",
@@ -258,7 +264,8 @@ def primary_gains(gains: GainsByCell) -> None:
     ax.grid(axis="x", color=".89", lw=0.55)
     ax.set_axisbelow(True)
     ax.text(-0.14, 1.06, r"FPR, $N$", transform=ax.transAxes, ha="center", weight="bold")
-    ax.text(1.12, 1.06, "Targets", transform=ax.transAxes, ha="center", weight="bold")
+    ax.text(1.13, 1.06, "Targets", transform=ax.transAxes, ha="center", weight="bold")
+    ax.text(0.07, 1.06, "Zero gain", transform=ax.transAxes, color=".33", fontsize=7.1)
     finish(fig, "primary-gains")
 
 
@@ -275,13 +282,13 @@ def target_gain_plot(gains: GainsByCell) -> None:
                 ax.axhspan(i - 0.5, i + 0.5, color=".965", lw=0, zorder=0)
             if not values.size:
                 continue
-            offsets = np.linspace(-0.21, 0.09, values.size) if values.size > 1 else [-0.06]
+            offsets = np.linspace(-0.28, 0.10, values.size) if values.size > 1 else [-0.06]
             color = COLORS[int(stratum == "TON_IOT")]
             ax.scatter(
                 values,
                 i + np.asarray(offsets),
-                s=13,
-                alpha=0.85,
+                s=9.5,
+                alpha=0.78,
                 color=color,
                 linewidths=0,
                 zorder=3,
@@ -305,7 +312,7 @@ def target_gain_plot(gains: GainsByCell) -> None:
     fig.supxlabel("Matched TPR gain (percentage points)", y=0.10, fontsize=8.7)
     fig.legend(
         handles=[
-            Line2D([], [], marker="o", ls="none", ms=3.7, color=".29", label="Target"),
+            Line2D([], [], marker="o", ls="none", ms=3.1, color=".29", label="Target"),
             Line2D(
                 [],
                 [],
@@ -354,12 +361,12 @@ def false_alert_plot() -> None:
                     lw=1.3,
                 )
         for panel in (ax, inset):
-            panel.axvline(alpha * 100, color=".35", lw=0.9, ls=":", zorder=1, label="Nominal")
+            panel.axvline(alpha * 100, color=".32", lw=1.15, ls=":", zorder=2, label="Nominal")
             panel.grid(axis="y", color=".9", linewidth=0.55)
             panel.set_axisbelow(True)
         inset.set(xlim=(0, 10), ylim=(0, 1.04), xticks=[0, 5, 10], yticks=[0, 0.5, 1])
-        inset.tick_params(axis="both", labelsize=7, length=2, pad=2)
-        inset.set_title("0-10% detail", fontsize=7, pad=3)
+        inset.tick_params(axis="both", labelsize=8, length=2, pad=2)
+        inset.set_title("0-10% detail", fontsize=8, pad=3)
         ax.set(
             title=f"Nominal budget {alpha:.0%}",
             xlim=(0, 70),
@@ -382,7 +389,7 @@ def false_alert_plot() -> None:
 def budget_scaling_plot() -> None:
     records = table("scaling")
     fig, axes = plt.subplots(1, 3, figsize=(7.15, 2.8), sharey=True)
-    fig.subplots_adjust(left=0.10, right=0.985, bottom=0.23, top=0.78, wspace=0.19)
+    fig.subplots_adjust(left=0.10, right=0.985, bottom=0.23, top=0.76, wspace=0.19)
     cohorts = ("universal_robustness", "broad_scaling", "high_resource")
     for kind, ax in zip(cohorts, axes, strict=True):
         support = []
@@ -419,7 +426,7 @@ def budget_scaling_plot() -> None:
         ax.set(xlim=(-0.29, len(data) - 0.71), ylim=(-0.42, 5.82), yticks=range(6))
         ax.text(
             0.5,
-            1.16,
+            1.24,
             f"{data[0]['targets']} eligible targets",
             transform=ax.transAxes,
             ha="center",
@@ -427,12 +434,13 @@ def budget_scaling_plot() -> None:
         )
         ax.text(
             0.5,
-            1.05,
-            f"Common support: {support[0]} / {support[1]}",
+            1.04,
+            f"Supported targets\n1% FPR = {support[0]}; 5% FPR = {support[1]}",
             transform=ax.transAxes,
             ha="center",
             color=".25",
-            fontsize=7.6,
+            fontsize=8,
+            linespacing=1.13,
         )
         ax.grid(axis="y", color=".9", linewidth=0.55)
         ax.set_axisbelow(True)
@@ -450,9 +458,9 @@ def budget_scaling_plot() -> None:
 
 
 def architecture() -> None:
-    fig, ax = plt.subplots(figsize=(7.23, 3.47))
+    fig, ax = plt.subplots(figsize=(7.23, 3.60))
     fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
-    ax.set(xlim=(0, 7.23), ylim=(0, 3.47))
+    ax.set(xlim=(0, 7.23), ylim=(0, 3.60))
     ax.axis("off")
     text_color = "#17242b"
     edge = "#67757c"
@@ -468,54 +476,54 @@ def architecture() -> None:
         details: str = "",
         fill: str = neutral,
     ) -> None:
-        shape = FancyBboxPatch(
-            (x, y),
-            width,
-            height,
-            boxstyle="round,pad=0,rounding_size=.045",
-            facecolor=fill,
-            edgecolor=edge,
-            linewidth=0.75,
-            zorder=2,
+        ax.add_patch(
+            FancyBboxPatch(
+                (x, y),
+                width,
+                height,
+                boxstyle="round,pad=0,rounding_size=.045",
+                facecolor=fill,
+                edgecolor=edge,
+                linewidth=0.75,
+                zorder=2,
+            )
         )
-        ax.add_patch(shape)
         ax.text(
-            x + 0.09,
-            y + height - 0.087 if details else y + height / 2,
+            x + 0.08,
+            y + height - 0.077 if details else y + height / 2,
             title,
             ha="left",
             va="top" if details else "center",
             color=text_color,
             weight="bold",
-            fontsize=8.1,
+            fontsize=8.0,
             zorder=3,
         )
         if details:
             ax.text(
-                x + 0.09,
-                y + height - 0.245,
+                x + 0.08,
+                y + height - 0.23,
                 details,
                 ha="left",
                 va="top",
                 color=text_color,
-                fontsize=7.25,
-                linespacing=1.2,
+                fontsize=7.15,
+                linespacing=1.18,
                 zorder=3,
             )
 
-    def arrow(
-        start: tuple[float, float], end: tuple[float, float], *, dashed: bool = False
-    ) -> None:
+    def arrow(*points: tuple[float, float]) -> None:
+        if len(points) > 2:
+            ax.plot(*zip(*points[:-1], strict=True), color=edge, linewidth=0.72, zorder=1)
         ax.annotate(
             "",
-            xy=end,
-            xytext=start,
+            xy=points[-1],
+            xytext=points[-2],
             zorder=4,
             arrowprops=dict(
                 arrowstyle="-|>",
-                lw=0.7,
+                lw=0.72,
                 color=edge,
-                linestyle="--" if dashed else "-",
                 shrinkA=0,
                 shrinkB=0,
                 mutation_scale=8,
@@ -523,103 +531,126 @@ def architecture() -> None:
         )
 
     for x, title in (
-        (0.05, "Offline preparation"),
-        (1.82, "Target onboarding"),
-        (4.91, "Channel calibration"),
+        (0.05, "Preparation"),
+        (1.66, "Target evidence"),
+        (5.50, "Channel calibration"),
     ):
         ax.text(
-            x, 3.31, title, ha="left", va="center", weight="bold", fontsize=9.25, color=text_color
+            x, 3.48, title, ha="left", va="center", weight="bold", fontsize=9.25, color=text_color
         )
     box(
-        0.05, 2.44, 1.47, 0.68, "Fixed peer MLPs", "Shared scaling; separate\nlabeled training sets"
+        0.05,
+        2.79,
+        1.39,
+        0.54,
+        "Fixed peer models",
+        "Shared standardization\nSeparate supervised fits",
     )
     box(
         0.05,
-        1.37,
-        1.47,
-        0.87,
-        "Benign target data",
-        "$T_N$ fits local models\n$R$ defines score references\n$C$ sets thresholds",
+        1.86,
+        1.39,
+        0.72,
+        "Benign target roles",
+        "$T_N$  local model fitting\n$R$  score references\n$C$  threshold calibration",
     )
     box(
-        1.82,
-        2.62,
-        2.77,
-        0.50,
-        "Peer evidence",
-        r"Fixed margins $m_k$ referenced to $R$ as $e_k$",
+        1.66,
+        2.79,
+        1.91,
+        0.54,
+        "Peer evidence vector",
+        r"Transform margins with $R$" "\n" r"$\mathbf{e}(x)=(e_1(x),\ldots,e_K(x))$",
         peer_fill,
     )
     box(
-        1.82,
-        1.75,
-        2.77,
-        0.60,
-        "Auxiliary bank",
-        "Three feature scores, two rarity scores,\nand a forest fitted to peer responses",
-        bank_fill,
-    )
-    box(
-        1.82,
-        1.12,
-        2.77,
-        0.43,
-        "Local anomaly anchor",
-        "Mean of six individually transformed scores",
+        2.13,
+        2.04,
+        1.44,
+        0.57,
+        "Local feature scores",
+        r"Fit score models on $T_N$" "\n" r"Transform scores with $R$",
         anchor_fill,
     )
-    box(
-        4.91,
-        2.62,
-        2.26,
-        0.50,
-        "Peer thresholds",
-        r"$K$ decisions under $B_P=(1-r)\alpha$",
-        peer_fill,
+    branch_x, branch_width = 3.80, 1.54
+    cutoff_x, cutoff_width = 5.50, 1.67
+    branches = (
+        (
+            2.79,
+            "Peer channel",
+            r"$K$ distinct peer scores",
+            "Peer thresholds",
+            r"$K$ thresholds, budget $B_P$",
+            peer_fill,
+        ),
+        (
+            2.04,
+            "Local anomaly anchor",
+            "Mean of six scores",
+            "Anchor threshold",
+            r"One threshold, budget $B_A$",
+            anchor_fill,
+        ),
+        (
+            1.18,
+            "Auxiliary expert bank",
+            r"Three feature, two rarity,"
+            "\n"
+            r"one peer-response score"
+            "\n"
+            r"Map rarity/response with $R$",
+            "Auxiliary thresholds",
+            r"Six thresholds, budget $B_B$",
+            bank_fill,
+        ),
     )
-    box(
-        4.91,
-        1.75,
-        2.26,
-        0.60,
-        "Auxiliary thresholds",
-        r"Six decisions under $B_B=(1-a_0)r\alpha$",
-        bank_fill,
-    )
-    box(
-        4.91,
-        1.12,
-        2.26,
-        0.43,
-        "Anchor threshold",
-        r"One decision under $B_A=a_0r\alpha$",
-        anchor_fill,
-    )
-    arrow((1.52, 2.91), (1.82, 2.91))
-    ax.plot([1.52, 1.65, 1.65], [2.0, 2.0, 2.73], ls="--", color=edge, lw=0.7)
-    ax.plot([1.65, 1.65], [2.0, 1.27], ls="--", color=edge, lw=0.7)
-    for y in (2.73, 2.0, 1.27):
-        arrow((1.65, y), (1.82, y), dashed=True)
-    for y in (2.87, 2.05, 1.27):
-        arrow((4.59, y), (4.91, y))
-    arrow((2.06, 2.62), (2.06, 2.35))
-    ax.text(2.20, 2.49, r"Vector $(e_1,\dots,e_K)$", va="center", fontsize=7.3, color=text_color)
-    arrow((2.06, 1.55), (2.06, 1.75))
-    ax.text(2.20, 1.65, "Three anchor inputs", va="center", fontsize=7.3, color=text_color)
+    for y, title, details, cutoff, budget, fill in branches:
+        height = 0.64 if fill == bank_fill else 0.54
+        box(branch_x, y, branch_width, height, title, details, fill)
+        box(cutoff_x, y, cutoff_width, height, cutoff, budget, fill)
+        midpoint = y + height / 2
+        arrow((branch_x + branch_width, midpoint), (cutoff_x, midpoint))
+
+    arrow((1.44, 3.06), (1.66, 3.06))
+    arrow((3.57, 3.06), (branch_x, 3.06))
+    arrow((3.57, 2.38), (branch_x, 2.38))
+    arrow((3.57, 2.18), (3.67, 2.18), (3.67, 1.59), (branch_x, 1.59))
     ax.text(
-        4.92,
-        1.069,
-        "Select multipliers on held-out folds.\nRefit thresholds on all of $C$.",
+        3.56,
+        1.89,
+        "Three shared\nindividual scores",
+        ha="right",
         va="top",
-        fontsize=7.1,
-        linespacing=1.15,
+        fontsize=7.05,
+        color=text_color,
+        linespacing=1.12,
+    )
+    arrow((1.79, 2.79), (1.79, 1.33), (branch_x, 1.33))
+    ax.text(
+        1.91,
+        1.41,
+        r"Fit response forest on $\mathbf{e}(T_N)$",
+        ha="left",
+        va="bottom",
+        fontsize=7.05,
+        color=text_color,
+    )
+    ax.text(
+        4.24,
+        1.09,
+        "Share each channel budget across its experts.\n"
+        "Choose a separate multiplier using joint fold\n"
+        "exceedances, then refit thresholds on all of $C$.",
+        va="top",
+        fontsize=7.15,
+        linespacing=1.10,
         color=text_color,
     )
 
-    ax.plot([0.05, 7.17], [0.815, 0.815], color=".72", lw=0.65)
+    ax.plot([0.05, 7.17], [0.721, 0.721], color=".72", lw=0.65)
     ax.text(
         0.05,
-        0.681,
+        0.608,
         "Inference with fixed models, references, and thresholds",
         va="center",
         weight="bold",
@@ -627,23 +658,23 @@ def architecture() -> None:
         color=text_color,
     )
     items = [
-        (0.05, 1.18, "Incoming record"),
-        (1.40, 1.06, "Shared scaler"),
-        (2.63, 1.46, "Score all channels"),
-        (4.26, 1.68, "Test strict exceedance"),
-        (6.11, 1.06, "OR → alert"),
+        (0.05, 1.07, "Prepared input", "Feature record"),
+        (1.28, 1.05, "Shared scaling", ""),
+        (2.49, 1.55, "Fixed scoring", "Peer and local models\nStored references"),
+        (4.20, 1.35, "Three decisions", "Strict exceedance"),
+        (5.71, 1.46, "Logical OR", "Intrusion alert"),
     ]
-    for index, (x, width, title) in enumerate(items):
-        box(x, 0.11, width, 0.37, title)
+    for index, (x, width, title, details) in enumerate(items):
+        box(x, 0.04, width, 0.47, title, details)
         if index < len(items) - 1:
-            arrow((x + width, 0.295), (items[index + 1][0], 0.295))
+            arrow((x + width, 0.275), (items[index + 1][0], 0.275))
     finish(fig, "architecture")
 
 
 def data_partitions() -> None:
-    fig, ax = plt.subplots(figsize=(7.2, 1.73))
+    fig, ax = plt.subplots(figsize=(7.2, 1.91))
     fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
-    ax.set(xlim=(0, 7.2), ylim=(0, 1.73))
+    ax.set(xlim=(0, 7.2), ylim=(0, 1.91))
     ax.axis("off")
     edge = "#687782"
     ink = "#17242b"
@@ -670,7 +701,7 @@ def data_partitions() -> None:
             )
 
     ax.text(
-        0.05, 1.24, "Benign rows", ha="left", va="center", color=ink, weight="bold", fontsize=8.7
+        0.05, 1.45, "Benign rows", ha="left", va="center", color=ink, weight="bold", fontsize=8.7
     )
     ax.text(
         0.05,
@@ -684,11 +715,11 @@ def data_partitions() -> None:
         linespacing=1.12,
     )
     training_width = 0.4 * span
-    block(start, 1.015, training_width, r"Training $T$ (40%)", "", "#e3eff5")
+    block(start, 1.22, training_width, r"Training $T$ (40%)", "", "#e3eff5")
     prefix_width = 1.00
     ax.add_patch(
         Rectangle(
-            (start, 1.015),
+            (start, 1.22),
             prefix_width,
             0.21,
             facecolor="#c4dfeb",
@@ -699,19 +730,26 @@ def data_partitions() -> None:
     )
     ax.text(
         start + prefix_width / 2,
-        1.12,
+        1.325,
         r"Local fit on $T_N$",
         ha="center",
         va="center",
         fontsize=7.3,
         color=ink,
     )
+    training_end = start + training_width
+    ax.plot(
+        [start, start, training_end, training_end],
+        [1.185, 1.105, 1.105, 1.185],
+        color=edge,
+        lw=0.72,
+    )
     ax.text(
-        start + (prefix_width + training_width) / 2,
-        1.12,
-        "All $T$ rows fit scaler",
+        start + training_width / 2,
+        1.065,
+        r"All of $T$ contributes to shared scaling",
         ha="center",
-        va="center",
+        va="top",
         fontsize=7.3,
         color=ink,
     )
@@ -722,19 +760,19 @@ def data_partitions() -> None:
             (r"Benign test $H$", "20%", "#f1f3f4"),
         )
     ):
-        block(start + training_width + 0.2 * span * i, 1.015, 0.2 * span, label, meaning, fill)
+        block(start + training_width + 0.2 * span * i, 1.22, 0.2 * span, label, meaning, fill)
     block(start, 0.30, 0.5 * span, "Earlier half", "Peer supervision", "#e3eff5")
     block(start + 0.5 * span, 0.30, 0.5 * span, "Later half", "Target evaluation", "#f1f3f4")
     ax.annotate(
         "",
-        xy=(start + span, 1.60),
-        xytext=(start, 1.60),
+        xy=(start + span, 1.80),
+        xytext=(start, 1.80),
         arrowprops=dict(arrowstyle="-|>", color=edge, lw=0.65, shrinkA=0, shrinkB=0),
     )
     ax.text(
         start + span / 2,
-        1.66,
-        "Timestamp order, or source order where unavailable",
+        1.865,
+        "Within-client timestamp order (or source order where unavailable)",
         ha="center",
         va="center",
         fontsize=7.45,
@@ -851,7 +889,7 @@ def operating_points() -> None:
         ax.set(title=f"$N={n}$ local fitting rows", xlim=(0, 12), ylim=(22, 97))
         ax.set_xticks([0, 2, 4, 6, 8, 10, 12])
         for f in (1, 5):
-            ax.axvline(f, color=".57", linestyle=":", lw=0.75, zorder=1)
+            ax.axvline(f, color=".36", linestyle=":", lw=1.05, zorder=1.8)
         ax.grid(axis="y", color=".90", linewidth=0.55)
         ax.set_axisbelow(True)
     axes[0].set_ylabel("Macro TPR (%)")
@@ -880,14 +918,14 @@ def additional_tables() -> None:
     variant_rows = []
     fixed = table("fixed-fpr-comparison")
     variants = [
-        ("Anchor-only collapse", "anchor collapse"),
+        ("Resolution-triggered anchor collapse", "anchor collapse"),
         ("In-sample block maxima", "with in-sample block-maximum"),
         ("Pooled conformal rank", "pooled conformal-rank"),
         ("Forward-chained calibration", "forward-chaining"),
-        ("Without Gaussian expert", "without the Gaussian"),
+        ("Without Gaussian bank expert", "without the Gaussian"),
     ]
     for label, fragment in variants:
-        cells = []
+        cells, supported = [], []
         for alpha, n in CELLS:
             (r,) = [
                 row
@@ -898,10 +936,14 @@ def additional_tables() -> None:
                 and fragment.lower() in row["comparator"].lower()
             ]
             estimate = percent(r["detection_difference_matched"])
-            bounds = f"[{percent(r['matched_lower'])}, {percent(r['matched_upper'])}]"
-            count = r["matched_targets"]
-            cells.append(rf"\shortstack[r]{{{estimate} {bounds} \\ \(n={count}\)}}")
-        variant_rows.append([label, *cells])
+            lo, hi = float(r["matched_lower"]), float(r["matched_upper"])
+            # Preserve the sign of an interval endpoint close to zero.
+            digits = 3 if any(0 < abs(bound) < 0.00005 for bound in (lo, hi)) else 2
+            cells.append(rf"\({estimate}\ [{percent(lo, digits)},\,{percent(hi, digits)}]\)")
+            supported.append(r["matched_targets"])
+        if variant_rows:
+            label = f"\\addlinespace[3pt]\n{label}"
+        variant_rows.extend(([label, *cells], [r"\quad Supported targets", *supported]))
     rows_file("ablation-matched", variant_rows)
 
     nominal = table("operating-points")
@@ -923,7 +965,7 @@ def additional_tables() -> None:
     neighborhood = []
     for alpha, n in CELLS:
         estimates = []
-        for level in ("0.5 alpha", "alpha", "2 alpha"):
+        for level in ("0.5 alpha", "2 alpha"):
             (r,) = [
                 row
                 for row in fixed
@@ -932,7 +974,9 @@ def additional_tables() -> None:
                 and row["fpr_level"] == level
                 and row["comparator"] == METHODS[MATCH]
             ]
-            estimates.extend((percent(r["detection_difference_matched"]), r["matched_targets"]))
+            gain = percent(r["detection_difference_matched"])
+            lo, hi = percent(r["matched_lower"]), percent(r["matched_upper"])
+            estimates.append(rf"\({gain}\ [{lo},{hi}]\ ({r['matched_targets']})\)")
         neighborhood.append([f"{100 * alpha:.0f}", n, *estimates])
     rows_file("support-neighborhood", neighborhood)
 
