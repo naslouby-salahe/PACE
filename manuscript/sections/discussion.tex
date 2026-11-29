@@ -1,50 +1,52 @@
 \section{Discussion}
 \label{sec:discussion}
 
-PACE separates two uses of benign target information. The reference role makes an expert's response interpretable against routine traffic. The calibration role determines which combinations of exceedances consume an alert allowance. This separation lets the target reuse supervised decision functions and build additional detection capacity from features and peer responses.
+The experimental findings highlight the value of preserving complementary detection decisions when supervised knowledge is transferred between heterogeneous IoT environments. PACE combines expert-specific decisions with target-local anomaly evidence, improving detection at comparable measured false-positive rates on the supported subsets. These findings inform how to organize detector decisions, assess the benign alert burden, and estimate the computational requirements of onboarding.
 
 \begin{table*}[t]
 \centering
 \small
-\caption{PACE CPU replay on IoT-23 capture 1-1. Times are medians with ranges over five repetitions. Inference starts from prepared feature rows before standardization.}
+\caption{PACE-only CPU measurements on IoT-23 capture 1-1. Times are medians and ranges over five repetitions per operation after one warm-up. Inference starts from prepared feature records before shared standardization.}
 \label{tab:compute}
 \begin{tabular}{@{}llrr@{}}
 \toprule
 Phase & Timed operation & Seconds [min, max] & Records/s\\
 \midrule
-Offline & Shared scaler estimation & \(0.091\ [0.059,0.283]\) & --\\
- & Train ten peer models & \(1.782\ [1.686,2.008]\) & --\\
+Offline & Shared scaler estimation & \(0.033\ [0.032,0.244]\) & --\\
+ & Train ten peer models & \(1.566\ [1.536,1.619]\) & --\\
 \addlinespace
-Onboarding & Local fitting and reference/calibration evidence & \(1.978\ [1.891,2.154]\) & --\\
- & Three channel calibrations & \(0.246\ [0.236,0.252]\) & --\\
- & Complete onboarding from standardized roles & \(2.232\ [2.167,2.316]\) & --\\
+Onboarding & Local fitting and reference/calibration evidence & \(1.612\ [1.554,1.716]\) & --\\
+ & Calibrate three channels & \(0.224\ [0.211,0.261]\) & --\\
+ & Complete onboarding from standardized data & \(1.881\ [1.854,2.240]\) & --\\
 \addlinespace
-Inference & 1 row & \(0.042\ [0.039,0.046]\) & 24\\
- & 256 rows & \(0.042\ [0.039,0.042]\) & 6,148\\
- & 4,096 rows & \(0.108\ [0.105,0.112]\) & 37,904\\
- & 50,000 rows & \(1.083\ [1.027,1.337]\) & 46,178\\
+Inference & 1 record & \(0.0266\ [0.0264,0.0276]\) & 38\\
+ & 256 records & \(0.0311\ [0.0302,0.0319]\) & 8,220\\
+ & 4,096 records & \(0.0842\ [0.0832,0.0897]\) & 48,632\\
+ & 50,000 records & \(0.930\ [0.874,0.997]\) & 53,736\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Where preserving decisions helps}
+\subsection{Architectural significance of expert-specific decisions}
 
-A fused mean or maximum uses the same cutoff for every record, even where most of the evidence comes from a specialist. Separate thresholds let a specialist reach its own cutoff when other responses are small, and the fitted peer multiplier accounts for how often different peers alert on the same benign record. The two-corpus replay finds a positive contrast at 1\% realized FPR, concentrated among very few TON\_IoT targets. At 5\% the pairwise means remain positive in the pooled replay, but support changes and the spreads include zero. A fixed threshold architecture can have different value at different alert burdens.
+The primary controlled comparison demonstrates the value of complementary local evidence under a shared supervised peer rule and calibration procedure. The controlled peer-fusion analysis holds the other channels fixed at each nominal grid point and finds the clearest benefits at low FPR and against mean fusion. Together, the comparisons show that how detector decisions are organized and calibrated matters alongside the choice of learning algorithms. In the primary comparison, both methods have identical peer alerts at a given nominal budget. Retrospective matching can use different nominal grid points, so the applied peer thresholds may differ at a common realized FPR.
 
-The primary matched comparison holds the peer rule fixed and shows how much the target can gain from the local architecture. At a common nominal budget, peer alerts themselves coincide between PACE and the control. At a matched realized FPR, the two rules may be read at different grid points, so their final peer thresholds can differ. The local-only detections on TON\_IoT and the near-ceiling results on the added IoT-23 captures suggest that gains depend on how much transferable supervision leaves undetected. The broad fitting-budget study also shows that a stronger mean-local control and changes in absolute PACE detection can narrow the difference as the local fitting role grows. Improvements at \(N=100\) and 400 concern fitting prefixes within a larger benign onboarding history.
+The pronounced TON\_IoT gains and the near-saturated behavior of the additional IoT-23 captures illustrate contrasting levels of detection headroom. Complementary local mechanisms can add substantial detection when existing decisions leave appreciable residual error. In the additional captures, the control already approaches complete detection and leaves little scope for further average gains. The fixed-cohort scaling analysis similarly shows how changes in both methods' detection rates alter the available headroom.
 
 Family exclusion probes what happens when peers lose a particular source of supervision. The decline in TPR after removal quantifies reliance on this information under the nominal protocol. Residual detection may come from features shared across attack families, unusual target behavior, or both. Matching the false-alert burdens after the intervention would help distinguish these effects from changes in calibration.
 
 \subsection{Operational interpretation}
 
-At 1\% realized FPR and \(N=100\), the supported mean TPR rises from 83.43\% to 86.72\%. On the same type- and target-macro scale, that is about one fifth fewer missed detections. This quantity describes the benchmark's weighting of records and types. The volume of alerts requiring review also depends on the arrival rate of benign traffic, attack prevalence, and the way records are grouped into incidents \citep{saito2015precision}.
+At comparable measured FPRs, the primary PACE gains correspond to approximately 18--26\% fewer macro-weighted missed detections relative to the mean-local control on the supported subsets. This relative measure captures how much of the control's missed detection PACE recovers at the same measured benign alert proportion. This metric averages attack types within targets and weights targets equally. Pooled record-level detection, incidents detected, and analyst workload depend on traffic volumes, attack prevalence, and how records are grouped into alerts and incidents \citep{saito2015precision}.
 
-Capture 7-1 shows why the absolute false-alert distribution matters alongside a matched comparison. When later benign records regularly exceed the reference range, all three channels can flag substantially the same traffic. A monitor could track scores relative to reference maxima and alert rates by channel as diagnostics for reviewing whether calibration remains representative. Updating the stored state would require a new trusted benign window. Routine operation on incoming traffic and recalibration on a vetted window are different information conditions.
+The calibration fallback counts and the extreme rates on capture 7-1 illustrate why empirical feasibility and later false-alert behavior merit separate attention. Frequent reference-range exceedances and coincident alerts across channels may help an operator identify when to review a target's reference and calibration windows. Refitting thresholds would require a newly vetted benign window.
 
-\subsection{Deployment and CPU cost}
+\subsection{Computational requirements and deployment considerations}
 
-After source training, target inference consumes fixed peer parameters, a compatible feature standardizer, and the fitted target state. Raw peer attack captures stay with the source-side training process. The benchmark estimates the scaler centrally, and Eq.~\eqref{eq:pooled} describes the sufficient client summaries. Model sharing and the exchange of those summaries can still reveal information about source data. The study assumes trusted models and onboarding observations.
+The computational evaluation covers supervised peer preparation, target onboarding, and feature-to-alert inference. With a fixed peer library and standardized target observations, PACE completes onboarding in a median of 1.88 seconds. Single-record inference takes about 27 ms, and a batch of 50,000 prepared records achieves about 53,700 records per second on one CPU thread (Table~\ref{tab:compute}).
 
-We timed the fitted feature-to-alert path on IoT-23 capture 1-1 using seed 31, 36 features, ten peers, \(N=400\), 40,000 reference rows, 40,000 calibration rows, and \(\alpha=0.05\). The replay reuses the production scoring and calibration primitives, retains each fitted model and reference, and verifies all thresholds and alert decisions against the production evaluation. The recorded campaign FPR and per-type TPR also agree exactly. Table~\ref{tab:compute} reports medians and ranges over five runs after one warm-up, using one numerical thread on an AMD Ryzen 5 7600 under Ubuntu 24.04 on WSL2 with 35.24 GiB visible RAM. The runtime uses Python 3.12.3, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.9.1, and PyTorch 2.11.0 on CPU.
+The workload uses IoT-23 capture 1-1, 36 features, ten peers, seed 31, \(N=400\), 40,000 reference records, 40,000 calibration records, and \(\alpha=0.05\). Measurements use one CPU thread on an AMD Ryzen 5 7600 under Ubuntu 24.04 on WSL2 with 35.24 GiB visible RAM. The environment uses Python 3.12.3, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.9.1, and PyTorch 2.11.0 for CPU execution. Onboarding includes local fitting, evidence construction, and channel calibration after scaling. Inference includes shared standardization, scoring, and the alert decision.
 
-Individual peer training medians range from 0.040 to 0.758 seconds. The replay retains the base ensemble's autoencoder because it reuses the benchmark scorer. The autoencoder contributes no PACE alert score. At this fixture, the protocol-5 pickle uses 27.9 kB per peer model, 277.7 kB for the library, 787 bytes for the scaler, and 9.02 MB for the target state, including 6.40 MB of score references. Each peer MLP has \(64d+1138\) parameters. Holding feature width fixed, peer payload and peer score computation grow linearly with peer count, which also sets the dimension of the response expert. These workload measurements cover feature scoring, calibration, and alert logic on one CPU. Packet construction, disk and network operations, energy use, and edge hardware are outside their scope.
+The measurements isolate the estimators, reference transformations, and calibration operations required by PACE. An equivalence check confirms that excluding comparator-specific operations preserves the fitted thresholds and alert decisions across all 50,000 evaluated records of this workload. Median training times for individual peers range from 0.032 to 0.659 seconds. Each peer MLP has \(64d+1138\) parameters and takes approximately 27.9 kB of serialized storage on this workload. The ten-model library occupies 277.7 kB, the scaler 787 bytes, and the fitted target state 8.67 MB, including 6.08 MB of score references. For fixed feature width, storage and scoring for the supervised peer models grow linearly with the number of peers, which also sets the dimension of the response representation.
+
+The centrally fitted benchmark scaler can be reconstructed from client summaries by Eq.~\eqref{eq:pooled}. Deploying a fixed library requires its compatible scaler and feature schema. The timing starts with prepared features on one host CPU. Packet processing, network transfer, and resource use on edge devices require separate measurements.

@@ -1,25 +1,25 @@
 \section{PACE methodology}
 \label{sec:method}
 
-PACE calibrates three decision channels. The peer channel reuses supervision from compatible environments, the local anchor combines several measures of feature-space deviation, and the auxiliary bank retains individual feature and peer-response tests. Figure~\ref{fig:architecture} separates source preparation from target onboarding and shows how the fitted state is reused at inference. Algorithm~\ref{alg:pace} specifies the order of operations.
+PACE organizes transferred supervision and local anomaly evidence into three channels. The peer channel preserves expert-specific supervised responses, the local anchor combines broad deviations in feature space, and the auxiliary bank retains specialized feature and peer-response evidence. Each channel is calibrated separately, and their decisions are combined into a final alert. Figure~\ref{fig:architecture} shows these dependencies and the reuse of fitted state at inference. Algorithm~\ref{alg:pace} specifies the order of operations.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/architecture.pdf}
-\caption{PACE architecture. Target references align evidence, and the calibration role sets three sets of thresholds. The peer-response expert receives the vector of individual peer evidence scores.}
+\caption{PACE architecture. Benign target references align scores, and calibration sets thresholds separately for each channel. The peer-response expert receives the vector of individual peer evidence scores.}
 \label{fig:architecture}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=.92\linewidth]{figures/data-partitions.pdf}
-\caption{Ordered data roles within a client. The local fitting prefix is part of the full benign training role. Eligible attack types are split separately, so a client supplies its earlier attack half as a peer and its later half when evaluated as a target.}
+\caption{Ordered data roles within a client. The schematic local fitting prefix is contained within the complete training role used for shared standardization. Each eligible attack type is split separately. A client supplies the earlier half as a peer and the later half as a target, with up to 10,000 retained records per half.}
 \label{fig:partitions}
 \end{figure*}
 
 \subsection{Fixed peer models and target-relative evidence}
 
-A peer classifier uses its own benign training data and the development halves of its eligible attack captures. It is a multilayer perceptron with two ReLU hidden layers of widths 64 and 16 and two output logits. Its attack score is the attack logit minus the benign logit, \(m_k(x)\). The target applies the fixed classifier in the same standardized coordinates in which the peer was trained. The classifier parameters are fixed throughout target adaptation.
+A peer classifier uses its own benign training data and the development halves of its eligible attack captures. It is a multilayer perceptron (MLP) with two rectified linear hidden layers of widths 64 and 16 and two output logits. Its attack score is the attack logit minus the benign logit, \(m_k(x)\). The target applies the fixed classifier in the same standardized coordinates in which the peer was trained. The classifier parameters are fixed throughout target adaptation.
 
 A large peer margin has different implications on different targets. For an oriented expert score \(s(x)\), let \(r_1,\ldots,r_n\) be that expert's scores on the \(n=|R|\) benign target reference records. Write \(r_{\max}=\max_i r_i\) and \(\delta_R=\max(r_{\max}-\operatorname{median}_i r_i,10^{-6})\). The evidence transformation is
 \begin{equation}
@@ -32,9 +32,9 @@ E_R(z)=
  & z>r_{\max} .
 \end{cases}
 \end{equation}
-Each score uses its own benign reference. The upper-tail count includes ties, and the add-one correction keeps its logarithm finite. Below the maximum the transform is a nondecreasing step function. If \(c\) reference scores share the maximum, the value there is \(\log[(n+1)/(1+c)]\), with a right-hand limit of \(\log(n+1)\). Above the maximum, evidence increases with the excess score relative to the maximum--median spread, floored at \(10^{-6}\). The extension retains an ordering among scores beyond the observed benign range. It is an extremeness convention calibrated subsequently on \(C\). The transformed peer margin is \(e_k(x)=E_{R,k}(m_k(x))\).
+Each score uses its own benign reference. The upper-tail count includes ties, and the add-one correction keeps its logarithm finite. Below the maximum the transform is a nondecreasing step function. If \(c\) reference scores share the maximum, the value there is \(\log[(n+1)/(1+c)]\), with a right-hand limit of \(\log(n+1)\). Above the maximum, evidence increases with the excess score relative to the maximum--median spread, floored at \(10^{-6}\). The extension retains an ordering among scores beyond the observed benign range. The resulting quantity is an empirical measure of extremeness calibrated subsequently on \(C\). The transformed peer margin is \(e_k(x)=E_{R,k}(m_k(x))\).
 
-Figure~\ref{fig:evidence-transform} shows the transform for reference scores \((1,2,3,4)\), with \(E_R(3)=\log(5/3)\), \(E_R(4)=\log(5/2)\), and \(E_R(5)=\log(5)+\log(1+1/1.5)\). A strict threshold treats equal evidence values alike, including values on the same step.
+Figure~\ref{fig:evidence-transform} shows the transform for reference scores \((1,2,3,4)\), with \(E_R(3)=\log(5/3)\), \(E_R(4)=\log(5/2)\), and \(E_R(5)=\log(5)+\log(1+1/1.5)\). A strict threshold treats ties alike, including raw scores on the same step. The common evidence scale also lets PACE average local scores and represent the joint response of supervised peers. Individual threshold decisions depend on ordering and ties, whereas averages and multivariate response models also depend on the values assigned to the scores.
 
 \begin{figure}[t]
 \centering
@@ -45,12 +45,12 @@ Figure~\ref{fig:evidence-transform} shows the transform for reference scores \((
 
 \subsection{Benign-only local scores}
 
-The anchor \(a(x)\) averages six separately transformed scores. PCA uses the mean squared reconstruction error at 95\% explained training variance. Isolation forest and local outlier factor use the negatives of their scoring functions so larger scores indicate greater anomaly \citep{liu2008isolation,breunig2000lof}. The nearest-neighbor detector uses mean distance to ten training neighbors. A featurewise histogram sums the negative log of smoothed bin probabilities, using the smallest fitted probability for out-of-range values. The Gaussian detector uses squared Mahalanobis distance with the pseudoinverse of the oracle-approximating shrinkage covariance plus \(0.001I\). The autoencoder fitted for the comparison arm contributes only to the seven-score mean comparator. With the exception of the training-size cap detailed in Table~\ref{tab:settings}, the score models are fitted on \(T_N\). The reference \(R\) is used subsequently to transform each score. The anchor mean is used directly as a calibration input.
+The anchor \(a(x)\) averages six separately transformed scores. Principal component analysis (PCA) uses the mean squared reconstruction error at 95\% explained training variance. Isolation forest and local outlier factor (LOF) use the negatives of their scoring functions so larger scores indicate greater anomaly \citep{liu2008isolation,breunig2000lof}. The nearest-neighbor detector uses mean distance to ten training neighbors. A featurewise histogram sums the negative log of add-one-smoothed probabilities in equal-width bins and uses the smallest fitted probability outside the range. For a constant feature, the range extends 0.5 units on either side of the constant. The Gaussian detector uses squared Mahalanobis distance with the pseudoinverse of the oracle-approximating shrinkage (OAS) covariance plus \(0.001I\). The local score models use \(T_N\), subject to the fitting caps in Table~\ref{tab:settings}. Each score is transformed using its own reference on \(R\). Their mean is the anchor's input to calibration.
 
-The auxiliary bank keeps the isolation forest, histogram, and Gaussian scores as separate experts. These are three of the anchor inputs, so a pronounced response from one of them can contribute directly even when its evidence is diluted in the anchor mean. Three more experts capture different departures.
+The auxiliary bank retains the individual isolation forest, histogram, and Gaussian scores that also enter the anchor. A pronounced specialized response can therefore contribute directly even when its evidence is diluted in the anchor mean. Three additional experts represent marginal, pairwise, and peer-response rarity.
 
 \paragraph{Marginal rarity}
-For feature \(q\), let \(A_q(v)\) and \(L_q(v)\) count values in \(T_N\) at most and strictly below \(v\), respectively. Following ECOD \citep{ecod2022}, sum the larger tail surprisal per feature
+For feature \(q\), let \(A_q(v)\) and \(L_q(v)\) count values in \(T_N\) at most and strictly below \(v\), respectively. Inspired by ECOD \citep{ecod2022}, sum the larger tail surprisal per feature
 \begin{equation}
 \label{eq:tail}
 \begin{aligned}
@@ -59,77 +59,92 @@ p_q^-(v)&=(1+A_q(v))/(N+1),\\
 p_q^+(v)&=(1+N-L_q(v))/(N+1).
 \end{aligned}
 \end{equation}
-PACE takes the larger tail within each coordinate before summing. It uses this statistic as a candidate score and ranks it against its own scores on \(R\).
+PACE takes the larger tail within each coordinate before summing. The score in Eq.~\eqref{eq:tail} is transformed using its empirical reference on \(R\).
 
 \paragraph{Pairwise rarity}
-The pair expert targets combinations of values whose individual frequencies may be unremarkable. For each feature, it computes the seven interior eighth-quantile cuts of \(T_N\) and removes duplicate cuts. Values tied at a cut enter the lower interval. It draws 150 ordered pairs with replacement and drops self-pairs when \(d>1\). For the resulting list \(\mathcal P\), let \(h_{uv}(x)\) be the training count for the pair of bin codes occupied by \(x\). The score is
+The pair expert targets combinations of values whose individual frequencies may be unremarkable. For each feature, it computes the seven interior eighth-quantile cuts of \(T_N\) and removes duplicate cuts. Values tied at a cut enter the lower interval. It draws 150 ordered pairs with replacement and drops self-pairs when \(d>1\). For the resulting list \(\mathcal P\), let \(h_{uv}(x)\) be the training count for the pair of bin codes occupied by \(x\). The pairwise score averages the smoothed bin-pair surprisal.
 \begin{equation}
 \label{eq:pair}
 s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}
  \sum_{(u,v)\in\mathcal P}-\log\frac{h_{uv}(x)+0.5}{N+0.5\cdot9^2}.
 \end{equation}
-There are at most eight occupied codes per feature. The denominator uses the implementation's nine-slot allocation per coordinate. Relative to an eight-slot table, this adds the same \(\log[(N+40.5)/(N+32)]\) to every score at fixed \(N\). It leaves ranks and both differences in the extrapolation branch of Eq.~\eqref{eq:evidence} invariant in exact arithmetic.
+There are at most eight occupied codes per feature. Equation~\eqref{eq:pair} uses fixed nine-slot smoothing per coordinate. Relative to an eight-slot convention, this adds the same \(\log[(N+40.5)/(N+32)]\) to every score at fixed \(N\). It leaves ranks and both differences in the extrapolation branch of Eq.~\eqref{eq:evidence} invariant in exact arithmetic.
 
 \paragraph{Peer-response rarity}
-The last expert fits an isolation forest to \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for \(x\in T_N\). A feature-space detector evaluates the traffic coordinates directly. The response expert evaluates the pattern of reactions that the same traffic elicits from the supervised library. The target can therefore learn that a combination is rare even when none of its coordinates crosses a peer threshold. Its output is transformed by Eq.~\eqref{eq:evidence} using reference responses obtained with the same fitted forest. This expert is fitted on benign target rows while its input representation depends on supervised peer models. When peers change, their response representation and this expert must be rebuilt.
+The peer-response expert fits an isolation forest to \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for \(x\in T_N\). It models benign behavior in the space of supervised responses, so an unusual combination can trigger a local alert even when every peer is individually below its threshold. This representation complements feature-space anomaly detection by characterizing how transferred supervised knowledge reacts to target traffic. The response score is transformed by Eq.~\eqref{eq:evidence} using scores on \(R\) from the fitted forest. A change in the peer library requires rebuilding the response representation and expert.
 
 \begin{algorithm*}[t]
 \caption{PACE preparation, onboarding, and inference}
 \label{alg:pace}
 \small
 \begin{algorithmic}[1]
-\Require Compatible client training roles and supervised peer captures, target \(T_N,R,C\), budget \(\alpha\)
-\Ensure Fitted decision \(D(x)\) for a standardized traffic schema
-\State \textbf{Prepare peers.} Fit the shared scaler by Eq.~\eqref{eq:pooled} and fit one classifier per eligible peer.
-\State \textbf{Build target evidence.} Exclude the target's classifier. Store the peer score references from \(R\).
-\State Compute peer evidence vectors in \(T_N\) and fit the feature, rarity, and response models on their inputs.
-\State Store the local score references. Transform scores on \(C\) by Eq.~\eqref{eq:evidence} and assemble the three channels.
+\Require Compatible source data or fixed peer library with its scaler, target \(T_N,R,C\), budget \(\alpha\)
+\Ensure Fitted decision \(D(x)\) for the common feature schema
+\State \textbf{Source preparation in the benchmark}
+\State When constructing the peer library, estimate the shared scaler from each admitted client's complete benign training role by Eq.~\eqref{eq:pooled}. Train source classifiers with their benign training roles and earlier attack halves.
+\State \textbf{Target adaptation}
+\State Use the fixed scaler and eligible peer models, excluding the target's own classifier.
+\State Construct peer score references on \(R\) and transform the peer responses on \(T_N\).
+\State Fit the local estimators on \(T_N\), using features or peer evidence as appropriate.
+\State Construct local score references on \(R\) and assemble the three channels on \(C\) using Eq.~\eqref{eq:evidence}.
 \For{each channel with budget from Eq.~\eqref{eq:allocation}}
-    \State Choose \(\widehat\lambda\) by Eqs.~\eqref{eq:threshold}--\eqref{eq:union} and store the thresholds refitted on \(C\).
+    \State Use Eqs.~\eqref{eq:threshold}--\eqref{eq:calibration-objective} to choose \(\widehat\lambda\) and store the thresholds refitted on \(C\).
 \EndFor
-\State \textbf{Detect.} Standardize \(x\), compute evidence using the stored state, and return the strict-exceedance OR in Eq.~\eqref{eq:decision}.
+\State \textbf{Inference}
+\State Standardize the incoming record and compute evidence using the stored models and references.
+\State Apply the strict exceedances and return the channel OR in Eq.~\eqref{eq:decision}.
 \end{algorithmic}
 \end{algorithm*}
 
 \subsection{Cross-fitted threshold selection}
 
-For any channel, let \(z_1,\ldots,z_J\) be its evidence scores and \(B\) its nominal false-positive allocation. Assign \(w_j=B/J\) to expert \(j\). For a nonempty subset \(S\) of \(m\) calibration records, write \(z_{j,S,(k)}\) for expert \(j\)'s \(k\)th order statistic. At multiplier \(\lambda\), the threshold is
+For any channel, let \(z_1,\ldots,z_J\) be its evidence scores and \(B\) its nominal false-positive allocation. Assign \(w_j=B/J\) to expert \(j\). For a nonempty subset \(S\) of \(m\) calibration records, write \(z_{j,S,(h)}\) for expert \(j\)'s \(h\)th order statistic. At multiplier \(\lambda\), the threshold is
 \begin{equation}
 \label{eq:threshold}
 \begin{aligned}
  u_j(\lambda)&=\min\{\lambda w_j,0.999\},\\
- k_j(S,\lambda)&=1+\left\lceil(1-u_j(\lambda))(m-1)\right\rceil,\\
- \tau_j(S,\lambda)&=z_{j,S,(k_j(S,\lambda))}.
+ h_j(S,\lambda)&=1+\left\lceil(1-u_j(\lambda))(m-1)\right\rceil,\\
+ \tau_j(S,\lambda)&=z_{j,S,(h_j(S,\lambda))}.
 \end{aligned}
 \end{equation}
-A test uses strict exceedance, so records tied at the threshold do not alert. This differs from thresholding a fused score, which has one cutoff, and from fixing each marginal threshold independently. The common multiplier changes all cutoffs together. The calibration objective counts each alerted benign record once, including records flagged by several experts.
+A test uses strict exceedance, so records tied at the threshold do not alert. The multiplier changes the individual cutoffs together. The calibration objective counts each alerted benign record once, including records flagged by several experts.
 
-Divide \(C\) into five contiguous nonempty folds \(C_f\), as equally sized as possible, and evaluate thresholds fitted on \(C\setminus C_f\) on each omitted fold. With \(F=5\), the calibration criterion is
+Divide \(C\) into five contiguous nonempty folds \(C_\ell\), as equally sized as possible, and evaluate thresholds fitted on \(C\setminus C_\ell\) on each omitted fold. With \(F=5\), the calibration criterion is
 \begin{equation}
 \label{eq:union}
 \begin{aligned}
  U_{S,\lambda}(x)&=\mathbf{1}\!\left\{\exists j:\ z_j(x)>\tau_j(S,\lambda)\right\},\\
- Q_B(\lambda)&=\frac{1}{F}\sum_{f=1}^{F}
- \frac{1}{|C_f|}\sum_{x\in C_f}U_{C\setminus C_f,\lambda}(x).
+ Q_B(\lambda)&=\frac{1}{F}\sum_{\ell=1}^{F}
+ \frac{1}{|C_\ell|}\sum_{x\in C_\ell}U_{C\setminus C_\ell,\lambda}(x).
 \end{aligned}
 \end{equation}
-The folds have equal weight even when their sizes differ by one record. This use of complements is cross-fitting within the calibration role. It does not impose a forecasting order on the folds. Because the thresholds are nonincreasing functions of \(\lambda\), the held-out fold mean is a nondecreasing step function. If \(Q_B(1/64)>B\), the procedure returns \(1/64\) as a fallback with no feasible multiplier in the interval. If \(Q_B(64)\le B\), it returns 64. Otherwise, it retains a feasible lower endpoint and an infeasible upper endpoint for 20 bisection steps on the log scale. It uses the geometric mean of the endpoints as the next candidate. The final thresholds are \(\tau_j(C,\widehat\lambda)\), evaluated on all calibration rows at the selected multiplier.
+Equation~\eqref{eq:union} weights folds equally even when their sizes differ by one record. Fitting on complements and scoring the omitted folds gives a cross-fitted estimate within \(C\). The thresholds are nonincreasing in \(\lambda\), so the fold mean is a nondecreasing step function. Whenever a feasible multiplier exists, the search approximates the upper boundary of the feasible set.
+\begin{equation}
+\label{eq:calibration-objective}
+\widehat{\lambda}\approx
+ \sup\{\lambda\in[1/64,64]:Q_B(\lambda)\le B\}.
+\end{equation}
+For the search in Eq.~\eqref{eq:calibration-objective}, if \(Q_B(1/64)>B\), the procedure returns \(1/64\) as a fallback with no feasible multiplier in the interval. If \(Q_B(64)\le B\), it returns 64. Otherwise, it retains a feasible lower endpoint and an infeasible upper endpoint for 20 bisection steps on the log scale. It uses the geometric mean of the endpoints as the next candidate. The final thresholds \(\tau_j(C,\widehat\lambda)\) are refitted on all calibration rows at the selected multiplier.
 
 \paragraph{Worked example}
-For two experts and \(B=0.20\), each share is \(0.10\). Four held-out folds of five scores each make the search inspectable (\ref{app:calibration}). Table~\ref{tab:cal-example} traces the stepwise criterion. Log-scale bisection returns \(\widehat\lambda\simeq1.4285704\). Refitting on all 20 records selects the 18th order statistic for both experts, giving thresholds \((18,18)\). The score pair \((18,17)\) stays silent, while \((18,19)\) alerts. The attained \(0.20\) is the fold mean for this example.
+For two experts and \(B=0.20\), each share is \(0.10\). Four omitted folds of five scores each illustrate the search (\ref{app:calibration}). The evaluated method uses five folds. Table~\ref{tab:cal-example} traces the stepwise criterion. Log-scale bisection returns \(\widehat\lambda\simeq1.4285704\). Refitting on all 20 records selects the 18th order statistic for both experts, giving thresholds \((18,18)\). The score pair \((18,17)\) does not trigger an alert. The pair \((18,19)\) exceeds the second threshold and generates an alert. The attained \(0.20\) is the fold mean for this example.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Calibration example for two experts and a channel allocation of \(0.20\).}
+\caption{Calibration example for two experts and a channel allocation of \(0.20\). The selected multiplier \(\widehat\lambda\) is rounded to seven decimal places.}
 \label{tab:cal-example}
-\begin{tabular}{@{}rcc@{}}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Multiplier & Held-out fold rates & Fold mean\\
+& \multicolumn{4}{c}{Omitted fold} & \\
+\cmidrule(lr){2-5}
+Multiplier & 1 & 2 & 3 & 4 & Mean\\
 \midrule
-\(1/64\) or \(0.5\) & \(0,\ 0.2,\ 0.2,\ 0\) & \(0.10\)\\
-\(1\) or \(\widehat\lambda\) & \(0,\ 0.4,\ 0.4,\ 0\) & \(0.20\)\\
-\(2\) & \(0.2,\ 0.4,\ 0.6,\ 0.2\) & \(0.35\)\\
+\(1/64\) & 0.0 & 0.2 & 0.2 & 0.0 & 0.10\\
+\(0.5\) & 0.0 & 0.2 & 0.2 & 0.0 & 0.10\\
+\(1\) & 0.0 & 0.4 & 0.4 & 0.0 & 0.20\\
+\(\mathbf{1.4285704}\) & 0.0 & 0.4 & 0.4 & 0.0 & 0.20\\
+\(2\) & 0.2 & 0.4 & 0.6 & 0.2 & 0.35\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -144,9 +159,9 @@ For nominal budget \(\alpha\), \(r=0.5\) reserves part of the budget for local e
  B_A&=a_0r\alpha,\qquad B_B=(1-a_0)r\alpha .
 \end{aligned}
 \end{equation}
-The \(K\) peer scores share \(B_P\), the single anchor uses \(B_A\), and the six bank scores share \(B_B\). The three allocations sum to \(\alpha\), including at \(\alpha=0.01\), where they are \(0.005,0.0025,0.0025\). The calibration search is run separately on each channel. Writing \(\widehat U_P,\widehat U_A,\widehat U_B\) for the fitted unions, the alert decision is
+The default allocation reserves half the budget for the \(K\) peer scores and divides the rest equally between the single anchor score and the bank's six scores. This allocation preserves a substantial contribution from transferred supervision while reserving distinct detection paths for aggregated and specialized local evidence. Section~\ref{sec:ablation} examines the detection--false-alert trade-off under alternative allocations. The three allocations sum to \(\alpha\), including at \(\alpha=0.01\), where they are \(0.005,0.0025,0.0025\). The calibration search is run separately on each channel. Writing \(\widehat U_P,\widehat U_A,\widehat U_B\) for the fitted unions, the alert decision is
 \begin{equation}
 \label{eq:decision}
  D(x)=\widehat U_P(x)\lor\widehat U_A(x)\lor\widehat U_B(x).
 \end{equation}
-The OR counts overlapping alerts once. Its realized rate is bounded by the sum of the realized channel rates on the same traffic. The nominal allocations are fitting parameters, and finite calibration ranks, threshold refitting, and shifts in later benign traffic can all change the realized rates. Cross-fitting provides an empirical criterion on historical traffic. Finite-sample error control would require a guarantee for the complete procedure, including refitting and the assumptions on future observations.
+The OR counts overlapping alerts once. Its realized rate is bounded by the sum of the realized channel rates on the same traffic. The nominal allocations are fitting parameters, and finite calibration ranks, threshold refitting, and shifts in later benign traffic can all change the realized rates. Cross-fitting provides an empirical criterion on historical traffic. The tail extension is an evidence score, and the threshold procedure provides no distribution-free guarantee on later false alerts.

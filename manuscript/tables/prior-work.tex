@@ -3,17 +3,18 @@
 \small
 \caption{Methodological comparison of the original systems. Section~\ref{sec:experiment} specifies the benchmark adaptations.}
 \label{tab:prior}
-\begin{tabularx}{\linewidth}{@{}lYYYY@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.23\linewidth}YYYY@{}}
 \toprule
-Method & Source knowledge & Target information & Adaptation and fusion & Decision unit and rule \\
+Method & Source knowledge & Target information & Adaptation mechanism & Fusion and decision rule \\
 \midrule
 Kitsune \citep{kitsune2018} & No supervised peer model & Initial local traffic assumed benign & Feature mapping and a hierarchy of autoencoders & Threshold on the combined reconstruction score \\
+ConFID \citep{farsimadan2026confid} & No supervised peer models & Benign fitting and calibration & Temporal hierarchical autoencoder with shrinkage Mahalanobis scores & One-class conformal threshold on combined anomaly evidence \\
 D\"IoT \citep{diot2019} & Federated benign device-type sequences & Device type and its traffic sequences & Global sequence predictor for a device type & Unlikely packet symbols, with a window alert trigger \\
 FedMSE \citep{nguyen2025fedmse} & Federated local autoencoders & Benign fitting data & Reconstruction-based weighting and centroid anomaly score & Threshold in learned benign representation \\
 OSDN \citep{osdn2024} & Labeled source benign and attack categories & Unlabeled target traffic, possibly including novel attacks & Open-set representation alignment across domains & Classification of known and unknown traffic \\
-Device-wise conformal IDS \citep{pfccal2026} & Shared federated backbone & Benign local calibration observations & Per-device threshold, with optional personalization & Split conformal threshold on the shared score \\
+Device-wise conformal IDS \citep{pfccal2026} & Shared federated classifier & Labeled training traffic and benign calibration & Optional personalized layers & Device-wise split conformal threshold \\
 MCDE \citep{yue2026mcde} & Supervised benign and known-attack labels & Benign-mode fitting, reference, and calibration & Budget-scaled supervised and benign-deviation fusion & Two linked cutoffs via a fused score \\
-PACE & Fixed supervised models learned separately at peers & Benign fitting, reference, and calibration, plus pooled scaling & Peer-wise thresholds and separate local anchor and bank & Record alert if any calibrated channel fires \\
+\textbf{PACE} & Individually trained supervised peer models & Benign fitting, reference, and calibration, with shared scaling & Target-relative evidence and separate channel calibration & OR of peer, anchor, and auxiliary-bank alerts \\
 \bottomrule
 \end{tabularx}
 \end{table*}

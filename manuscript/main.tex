@@ -1,7 +1,7 @@
-\documentclass[5p,times,authoryear,nopreprintline]{elsarticle}
+\documentclass[5p,times,number,sort&compress,nopreprintline]{elsarticle}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx,longtable}
-\usepackage{microtype}
+\usepackage{microtype,etoolbox}
 \usepackage{algpseudocode,flushend}
 \usepackage{placeins}
 \usepackage{needspace}
@@ -9,6 +9,12 @@
 \usepackage{hyperref}
 \usepackage{orcidlink}
 \usepackage{caption}
+\DeclareUrlCommand\paceDoiText{%
+  \urlstyle{same}%
+  \def\UrlBreaks{\do\.\do\-\do\_}%
+  \def\UrlBigBreaks{\do\/}%
+}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{\paceDoiText{#1}}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \DeclareCaptionType{algorithm}[Algorithm][List of algorithms]
 \hypersetup{hidelinks,pdfauthor={Salaheddine Naslouby, Mohamed Lachgar, Hamid Hrimech},pdftitle={PACE: Peer-Wise Calibrated Experts for IoT Intrusion Detection with Benign-Only Target Data}}
@@ -16,6 +22,7 @@
 \journal{Journal of Information Security and Applications}
 \makeatletter
 \def\ps@pprintTitle{\ps@plain}
+\patchcmd{\emailauthor}{(#2)}{(\begingroup\let\orcidlink\@gobble#2\unskip\unkern\endgroup)}{}{\PackageWarning{PACE}{Email note formatting unchanged}}
 \makeatother
 
 \begin{document}
@@ -32,10 +39,10 @@
 \address[ens]{L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Marrakech, Morocco}
 
 \begin{abstract}
-A newly monitored Internet of Things environment may have trusted benign traffic and no labeled local attacks. Supervised detectors from compatible peers provide attack knowledge, but score aggregation can dilute a specialized response. Peer-Wise Calibrated Experts (PACE) measures each fixed peer's response against target benign traffic and combines individually calibrated peer alerts with a local anomaly anchor and a bank of feature and peer-response experts. Cross-fitting uses observed alert overlap to select thresholds within each channel. Across 58 tasks from six corpora, PACE improved target-macro detection by 2.61--3.29 percentage points over a mean-local ensemble with the same peer channel and calibration at realized false-positive rates of 1\% and 5\%. The four comparisons covered 33--48 targets and used 100 or 400 local fitting records, with additional benign data for scaling, score references, and calibration. Gains over the benchmark adaptation of Mode-Calibrated Dual-Evidence Detector were 6.43--7.90 points on pair-specific subsets. These results show the value of preserving complementary local decisions at comparable measured false-alert rates. In a five-capture IoT-23 cohort, the control was near its detection ceiling and intervals on the four supported captures included zero. False-positive rates above 60\% on one capture highlight the importance of representative benign calibration windows.
+Collaborative intrusion detection enables newly monitored Internet of Things (IoT) environments to reuse supervised attack knowledge before labeled local attacks become available. Aggregating heterogeneous peer scores can suppress specialized detection responses, and transferred models can overlook target-specific anomalous behavior. We introduce Peer-Wise Calibrated Experts (PACE), a decision-level framework that integrates expert-specific supervised decisions with complementary feature and peer-response anomaly evidence learned from benign target traffic. PACE calibrates three detection channels separately using cross-fitted empirical joint exceedances. Across 58 detection tasks from six public corpora, PACE improves target-macro detection by 2.61--3.29 percentage points over a same-calibration mean-local ensemble at matched realized false-positive rates of 1\% and 5\%, corresponding to approximately 18--26\% fewer macro-weighted missed detections on the supported subsets. The four primary comparisons cover 33--48 targets and use 100 or 400 local fitting observations, supplemented by benign data for standardization, reference construction, and calibration. Gains over a benchmark adaptation of the Mode-Calibrated Dual-Evidence Detector range from 6.43 to 7.90 percentage points on pair-specific subsets. Peer-fusion comparisons show benefits from retaining individual decisions at low false-positive rates, with the largest gains in the exploratory two-corpus evaluation. In additional near-saturated IoT-23 captures, the paired intervals include zero. Temporal diagnostics characterize calibration instability under changes in benign traffic. These findings identify complementary evidence organization and expert-specific decision preservation as valuable architectural considerations for collaborative IoT intrusion detection.
 \end{abstract}
 \begin{keyword}
-IoT security \sep Intrusion detection \sep Benign-only learning \sep Detector fusion \sep Empirical calibration \sep False alarms
+Internet of Things \sep Collaborative intrusion detection \sep Benign-only learning \sep Detector fusion \sep Empirical calibration \sep False-positive rates
 \end{keyword}
 \end{frontmatter}
 
@@ -60,11 +67,11 @@ IoT security \sep Intrusion detection \sep Benign-only learning \sep Detector fu
 \input{sections/supplement}
 \FloatBarrier
 
+\Needspace{7\baselineskip}
 \section*{Data and code availability}
-Third-party traffic archives and access points appear in \ref{app:data}. PACE source, locked dependencies, benchmark configurations, and processed reports are available at the \href{https://github.com/naslouby-salahe/PACE/tree/c67536e0954db58a10b0a6f09ec55185bf3edde6}{versioned PACE repository snapshot}. The snapshot provides aggregate tables. Reproducing the per-seed curves, development studies, and manuscript-specific analyses requires the additional inputs and steps in \ref{app:repro}.
+The PACE implementation, experimental configurations, processed experimental results, and accompanying documentation are available at {\urlstyle{same}\mbox{\url{https://github.com/naslouby-salahe/PACE}}}. The datasets used in this study are publicly accessible through the original sources listed in \ref{app:data}, subject to their respective access and redistribution conditions.
 
 % The corresponding author must confirm CRediT roles.
-% Confirm the public artifact deposit and any required restrictions before submission.
 \section*{Funding}
 This research received no external funding.
 
@@ -73,7 +80,8 @@ The authors declare no competing interests.
 
 \begingroup
 \interlinepenalty=10000
-\bibliographystyle{elsarticle-harv}
+\urlstyle{same}
+\bibliographystyle{elsarticle-num-names}
 \bibliography{references}
 \endgroup
 \end{document}
