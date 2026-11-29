@@ -9,7 +9,7 @@ A central design challenge is how to preserve complementary detection responses 
 
 Peer-Wise Calibrated Experts (PACE) addresses this problem through three channels. The peer channel calibrates expert-specific decisions against trusted target behavior. The local anomaly anchor combines feature-space deviations, while the auxiliary bank retains individual feature and rarity scores, including peer-response evidence. Cross-fitted calibration uses empirical joint alert rates to set thresholds separately in each channel.
 
-\Needspace{4\baselineskip}
+\Needspace{6\baselineskip}
 \begin{itemize}
 \item \textbf{Peer-wise preservation and target-relative calibration.} PACE retains independently trained supervised decision functions and calibrates their individual thresholds using joint exceedances on trusted benign target observations.
 \item \textbf{Complementary feature and peer-response anomaly modeling.} A composite local anchor and an auxiliary bank preserve different forms of benign deviation evidence. The joint responses of independently trained supervised peers provide an additional representation for modeling target-specific anomalous behavior beyond the original traffic feature space.
@@ -17,6 +17,6 @@ Peer-Wise Calibrated Experts (PACE) addresses this problem through three channel
 \item \textbf{Applicability and operational behavior.} Additional analyses examine detection headroom, fitting budgets, withheld attack-family supervision, temporal calibration stability, computational requirements, and previously unused target captures.
 \end{itemize}
 
-PACE improves target-macro detection by 2.61--3.29 percentage points in the four primary matched comparisons. Gains are especially pronounced on targets where the control leaves substantial detection headroom.
+PACE improves target-macro detection by 2.61--3.29 percentage points in the four primary matched comparisons. Controlled peer-fusion comparisons also identify detection gains from preserving individual supervised decisions. Target-level results show larger benefits where the control leaves substantial detection headroom.
 
 Section~\ref{sec:related} reviews related work. Sections~\ref{sec:problem} and~\ref{sec:method} define the information available to the target and the PACE decision rule. Sections~\ref{sec:experiment} and~\ref{sec:results} describe the evaluation and findings. Section~\ref{sec:discussion} discusses the implications, Section~\ref{sec:limitations} addresses threats to validity, and Section~\ref{sec:conclusion} concludes.
