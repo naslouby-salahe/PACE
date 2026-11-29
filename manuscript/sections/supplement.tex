@@ -43,30 +43,45 @@ Within IoT-23 and CTU-13, the adapters limit the number of benign and attack row
 
 Table~\ref{tab:external-nominal} gives the nominal values of the external adaptations. The FPR differences at nominal \(\alpha\) motivate reporting Table~\ref{tab:external} as the primary external contrast. Nominal comparisons include all 58 tasks. At matched rates, each pair contributes only supported tasks.
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering
 \small
 \caption{External reference performance at the nominal budgets. Each method cell gives macro TPR and realized FPR in percent across all 58 targets. PACE's corresponding rates appear in Table~\ref{tab:nominal}.}
 \label{tab:external-nominal}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{rrccc}
 \toprule
-\(\alpha\) (\%) & \(N\) & KitNET TPR / FPR & D\"IoT TPR / FPR & MCDE TPR / FPR\\
+\(\alpha\) (\%) & \(N\) & KitNET & D\"IoT & MCDE\\
 \midrule
 \input{tables/external-nominal}
 \end{tabular}
-\end{table*}
+\end{table}
 
 The threshold grid, stated as percent of benign records, is
 \[
  0.05,\ 0.1,\ 0.25,\ 0.5,\ 1,\ 2,\ 3.5,\ 5,\ 7.5,\ 10,\ 15,\ 25.
 \]
-The scientific configuration uses learning seeds 31--33 and one numerical thread. Derived seeds identify each peer model or target-local fit. To regenerate the primary and confirmation summaries, prepare the third-party archives using the repository's data instructions, run the primary matrix and separate confirmation configuration, and query the primary and confirmation reports. The recorded artifacts include source, preprocessing, split, configuration, implementation, and content digests. The same-calibration results use both methods' target-level curves from those artifacts. The manuscript's plotting script reads the recorded data and checks the main point estimates, support counts, and within-corpus intervals against the result tables. The bootstrap seed is 314159. Tables with nominal or matched estimates use rates in percent and differences in percentage points.
+The public code snapshot in the availability statement contains \path{uv.lock} and the primary configuration \path{configs/default.yaml}. Prepare the archives in Table~\ref{tab:dataset-inputs}, set \path{runtime.raw_data_root}, and use an empty runtime output directory. The following commands prepare the environment, check the inputs, run both cohorts, and produce their reports.
+{\small
+\begin{verbatim}
+uv sync --locked
+uv run pace preflight
+uv run pace run all
+uv run pace run iot_23_fresh
+uv run pace report
+uv run pace report --population confirmation
+\end{verbatim}
+}
+The configuration specifies learning seeds 31--33 and one numerical thread, and derives a seed for each source model and target fit. Artifacts carry source, preprocessing, split, implementation, configuration, and content digests. The per-seed curves are generated locally by the runs. The separate exploratory family and preprocessing studies used development data and independent settings.
 
-\begin{table*}[t]
+The accompanying \path{manuscript/scripts/generate_figures.py} reconstructs the primary matched estimates and plots from verified artifacts and checks gains, counts, and intervals against the reports. The scripts \path{check_frontier_sensitivity.py}, \path{peer_fusion_diagnostic.py}, and \path{benchmark_runtime.py} reproduce the additional diagnostics. The script \path{check_family_clustering.py} uses the archived nominal family contrasts and resamples whole targets. The bootstrap seed for these diagnostics is 314159. The two-corpus replay checks artifact digests, loads the corresponding preprocessed cache, and verifies the unchanged PACE curve at every grid point and the fused arms at both nominal budgets before using the added curves.
+
+\begin{table}[t]
 \centering
 \small
 \caption{Sensitivity of the matched comparison with the same-calibration control. Each rate \(f\) contributes its own supported set. Gains are percentage points, and counts are supported targets out of 58.}
 \label{tab:neighborhood}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{rr r r r r r r}
 \toprule
 & & \multicolumn{2}{c}{\(f=\alpha/2\)} & \multicolumn{2}{c}{\(f=\alpha\)} & \multicolumn{2}{c}{\(f=2\alpha\)}\\
@@ -75,10 +90,13 @@ The scientific configuration uses learning seeds 31--33 and one numerical thread
 \midrule
 \input{tables/support-neighborhood}
 \end{tabular}
-\end{table*}
+\end{table}
+
+\paragraph{Alternative frontier readings}
+First, interpolating the observed points without a running maximum preserves all four primary gains, intervals, and supported counts to the reported precision. Second, for each method, take its best observed TPR among grid settings with realized FPR at or below \(f\). Every primary target and seed still has a feasible point. At \(f=1\%\), the gains for \(N=100,400\) are 3.25 [2.36, 4.11] and 3.05 [1.26, 5.55] points. At \(f=5\%\), they are 2.55 [0.84, 4.48] and 2.73 [0.59, 5.30]. No target loses more than one point in these readings. The grid analysis enforces a common cap, and the attained rates can differ below it. Both approaches still use labeled test outcomes to estimate a trade-off.
 
 \paragraph{Operating sensitivity and ablation scope}
-The collapse contrast uses \(b=250\) as a resolution trigger only for the alternative. It allocates all \(r\alpha\) to the anchor and drops the bank when \(b\,a_0r\alpha<1\). The deployed PACE calibration does not use this block-size criterion. The contrast uses the same cross-fitted threshold algorithm and is therefore distinct from the in-sample block-maximum variant. The latter uses the maximum of empirical block quantiles. Resolution-aware blocks enlarge blocks for small shares. The pooled conformal-rank variant changes the empirical rank. The forward-chained variant calibrates each omitted fold from earlier records instead of the full complement. The Gaussian-removal, family-budget, and second-order variants change membership or the bank rule under the same cross-fitted calibration. Separate nominal ablations remove each of the feature, rarity, or response families, remove the anchor, combine the local tiers, replace relative response features by margins, reduce the reserve, or fuse peer scores. The peer-only rule spends the entire nominal budget on the peer union with in-sample calibration. The local-only rule uses the block-maximum threshold on the mean local ensemble. These nominal arms can spend different realized FPRs and are interpreted accordingly.
+The collapse contrast uses \(b=250\) as a resolution trigger only for the alternative. It allocates all \(r\alpha\) to the anchor and drops the bank when \mbox{\(b\,a_0r\alpha<1\)}. The deployed PACE calibration does not use this block-size criterion. The contrast uses the same cross-fitted threshold algorithm and is therefore distinct from the in-sample block-maximum variant. The latter uses the maximum of empirical block quantiles. Resolution-aware blocks enlarge blocks for small shares. The pooled conformal-rank variant changes the empirical rank. The forward-chained variant calibrates each omitted fold from earlier records instead of the full complement. The Gaussian-removal, family-budget, and second-order variants change membership or the bank rule under the same cross-fitted calibration. Separate nominal ablations remove each of the feature, rarity, or response families, remove the anchor, combine the local tiers, replace relative response features by margins, reduce the reserve, or fuse peer scores. The peer-only rule spends the entire nominal budget with in-sample calibration. The recorded Bonferroni comparator uses fixed marginal shares for peers with an in-sample mean-local rule, so its nominal contrast also changes the local channel. The local-only rule uses the block-maximum threshold on the mean local ensemble. These nominal arms can spend different realized FPRs and are interpreted accordingly.
 
 \paragraph{Model computation settings}
 The D\"IoT adaptation limits peers to 1,000 benign rows per round and uses an approximately 5,000-row aggregate peer prefix plus all \(N\) target fitting rows for symbol fitting. The sequence optimization uses Adam at \(10^{-3}\) and batches of 256. MCDE floors global scales at \(10^{-3}\), uses global scales in modes with fewer than 20 fitting rows, and otherwise floors each within-mode scale at 5\% of the global scale. Its mode-specific empirical tail requires at least 500 reference rows in the mode, with a pooled fallback. Local scores with sampling caps use a deterministic draw from the fitting prefix for each local seed. These settings apply to the benchmark configurations, not to the original implementations of the external systems.

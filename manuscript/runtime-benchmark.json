@@ -1,0 +1,158 @@
+{
+  "fixture": {
+    "stratum": "IOT_23",
+    "target": "1-1",
+    "seed": 31,
+    "local_fit_rows": 400,
+    "reference_rows": 40000,
+    "calibration_rows": 40000,
+    "query_rows": 50000,
+    "features": 36,
+    "peers": 10,
+    "nominal_fpr": 0.05,
+    "campaign": "outputs/campaigns/iot_23/2f7f67026b8ff3f94bd43799d4716c20dca10be56a940b1e5d5fc6b863b6a151/results.json",
+    "content_digest": "ad8625160897ce68f366d6d295435a40a31149102d357dba43d586a9476b767d",
+    "split_digest": "d1ac7019232fcceeb4f66168b9b589a44aa5b22252619844293214101aadf20c"
+  },
+  "environment": {
+    "cpu_model": "AMD Ryzen 5 7600 6-Core Processor",
+    "available_ram_kib": 36949184,
+    "system": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "torch": "2.11.0+cu128"
+    },
+    "threads": 1,
+    "warmups_per_operation": 1,
+    "repetitions": 5
+  },
+  "offline": {
+    "shared_scaler": {
+      "median_s": 0.09097102899977472,
+      "min_s": 0.05882100699818693,
+      "max_s": 0.2831010529989726
+    },
+    "peer_library": {
+      "median_s": 1.7817089279997163,
+      "min_s": 1.6856754210020881,
+      "max_s": 2.008080626001174
+    },
+    "each_peer": {
+      "3-1": {
+        "median_s": 0.12385548000020208,
+        "min_s": 0.0981946620013332,
+        "max_s": 0.14713391900295392
+      },
+      "34-1": {
+        "median_s": 0.09645317600370618,
+        "min_s": 0.08258473900059471,
+        "max_s": 0.1007614959962666
+      },
+      "35-1": {
+        "median_s": 0.757878589000029,
+        "min_s": 0.7312997729968629,
+        "max_s": 0.7701309640033287
+      },
+      "36-1": {
+        "median_s": 0.1583217040024465,
+        "min_s": 0.14771247900353046,
+        "max_s": 0.19641136200516485
+      },
+      "48-1": {
+        "median_s": 0.10858415700204205,
+        "min_s": 0.10266498199780472,
+        "max_s": 0.1671062579989666
+      },
+      "49-1": {
+        "median_s": 0.10272814099880634,
+        "min_s": 0.09798131400020793,
+        "max_s": 0.13452257199969608
+      },
+      "60-1": {
+        "median_s": 0.09281050999561558,
+        "min_s": 0.07651780799642438,
+        "max_s": 0.11400674399919808
+      },
+      "7-1": {
+        "median_s": 0.148929404997034,
+        "min_s": 0.1316982159987674,
+        "max_s": 0.1859888850012794
+      },
+      "8-1": {
+        "median_s": 0.040470614003425,
+        "min_s": 0.032943844998953864,
+        "max_s": 0.048621257999911904
+      },
+      "9-1": {
+        "median_s": 0.15482964100374375,
+        "min_s": 0.1342949600002612,
+        "max_s": 0.20007246200111695
+      }
+    }
+  },
+  "onboarding": {
+    "fit_and_evidence": {
+      "median_s": 1.9782998860027874,
+      "min_s": 1.8913750249994337,
+      "max_s": 2.154407567002636
+    },
+    "calibration": {
+      "median_s": 0.24602162800147198,
+      "min_s": 0.2361691059995792,
+      "max_s": 0.25247497799864504
+    },
+    "full": {
+      "median_s": 2.231654991999676,
+      "min_s": 2.1672188989978167,
+      "max_s": 2.3164464429937652
+    }
+  },
+  "inference": {
+    "1": {
+      "median_s": 0.04182096199656371,
+      "min_s": 0.03875054800300859,
+      "max_s": 0.04594315700524021,
+      "rows_per_second": 23.911453784400432
+    },
+    "256": {
+      "median_s": 0.0416393670020625,
+      "min_s": 0.039085748001525644,
+      "max_s": 0.041697102002217434,
+      "rows_per_second": 6148.028138547824
+    },
+    "4096": {
+      "median_s": 0.10806279200187419,
+      "min_s": 0.10523246899538208,
+      "max_s": 0.11182898099650629,
+      "rows_per_second": 37903.888323827145
+    },
+    "50000": {
+      "median_s": 1.0827735659986502,
+      "min_s": 1.026965906006808,
+      "max_s": 1.3374726999973063,
+      "rows_per_second": 46177.706558512655
+    }
+  },
+  "state_bytes_pickle_protocol_5": {
+    "scaler": 787,
+    "per_peer": [
+      27858,
+      27858,
+      27858,
+      27858,
+      27858,
+      27858,
+      27858,
+      27858,
+      27858,
+      27858
+    ],
+    "peers": 277661,
+    "references": 6400654,
+    "target_total": 9018308
+  },
+  "validation": "Exact thresholds and full replay mask versus production; exact attack-type TPRs and FPR versus verified artifact; exact batch masks versus full replay."
+}

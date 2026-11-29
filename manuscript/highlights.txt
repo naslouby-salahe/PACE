@@ -2,4 +2,4 @@
 - Cross-fitting calibrates thresholds separately for three alert channels.
 - Matched-FPR detection gains over the mean local ensemble are 2.61–3.29 points.
 - Evaluation spans 58 targets from six corpora with 100 or 400 local fitting rows.
-- Five unused IoT-23 captures did not establish superiority.
+- Near-ceiling detection limits gains in five additional IoT-23 captures.

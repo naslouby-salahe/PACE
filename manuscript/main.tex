@@ -2,6 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,booktabs,graphicx,array,tabularx,longtable}
 \usepackage{microtype}
+\usepackage{algpseudocode,flushend}
 \usepackage{placeins}
 \usepackage{needspace}
 \usepackage{xurl}
@@ -31,7 +32,7 @@
 \address[ens]{L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Marrakech, Morocco}
 
 \begin{abstract}
-A newly monitored Internet of Things environment may provide trusted benign traffic before labeled examples of attacks are available. Supervised detectors from compatible peers offer attack knowledge, but fusing their scores before thresholding can suppress useful responses, and the peers may miss attacks absent from their training. Peer-Wise Calibrated Experts (PACE) retains fixed supervised peer models, calibrates each against benign target traffic, and combines their alerts with a local anomaly anchor and auxiliary experts. Cross-fitted calibration selects a joint threshold multiplier separately for the peer, anchor, and auxiliary channels. We evaluated 58 targets across six corpora, fitting local detectors on 100 or 400 records and using additional benign data for preprocessing, reference construction, and calibration. At matched realized false-positive rates of 1\% and 5\%, PACE improved detection over a mean local ensemble with the same peer models and calibration procedure by 2.61--3.29 percentage points across four configurations with 33--48 supported targets. The largest gain was 3.29 points (95\% bootstrap interval 2.21--4.44). The gain over the closest implemented external adaptation, Mode-Calibrated Dual-Evidence Detector, was 6.43--7.90 points on its supported subsets, with losses above one point on 3--5 targets per configuration. Removing attack families from peer training reduced detection in a development study. Five previously unused IoT-23 target captures did not establish superiority over the same-calibration control. These findings support retaining complementary local evidence when reusing peer detectors, while the high false-positive rates on some later benign traces show the need to monitor calibration after onboarding.
+A newly monitored Internet of Things environment may have trusted benign traffic and no labeled local attacks. Supervised detectors from compatible peers provide attack knowledge, but score aggregation can dilute a specialized response. Peer-Wise Calibrated Experts (PACE) measures each fixed peer's response against target benign traffic and combines individually calibrated peer alerts with a local anomaly anchor and a bank of feature and peer-response experts. Cross-fitting uses observed alert overlap to select thresholds within each channel. Across 58 tasks from six corpora, PACE improved target-macro detection by 2.61--3.29 percentage points over a mean-local ensemble with the same peer channel and calibration at realized false-positive rates of 1\% and 5\%. The four comparisons covered 33--48 targets and used 100 or 400 local fitting records, with additional benign data for scaling, score references, and calibration. Gains over the benchmark adaptation of Mode-Calibrated Dual-Evidence Detector were 6.43--7.90 points on pair-specific subsets. These results show the value of preserving complementary local decisions at comparable measured false-alert rates. In a five-capture IoT-23 cohort, the control was near its detection ceiling and intervals on the four supported captures included zero. False-positive rates above 60\% on one capture highlight the importance of representative benign calibration windows.
 \end{abstract}
 \begin{keyword}
 IoT security \sep Intrusion detection \sep Benign-only learning \sep Detector fusion \sep Empirical calibration \sep False alarms
@@ -60,7 +61,7 @@ IoT security \sep Intrusion detection \sep Benign-only learning \sep Detector fu
 \FloatBarrier
 
 \section*{Data and code availability}
-The study uses third-party traffic corpora available from the sources listed in \ref{app:data}, subject to their access and redistribution conditions. The PACE source, experiment configurations, and processed campaign tables are available in the \href{https://github.com/naslouby-salahe/PACE/tree/c67536e0954db58a10b0a6f09ec55185bf3edde6}{PACE GitHub repository (versioned snapshot)}. The development sensitivity records and per-seed campaign curves are separate from that snapshot.
+Third-party traffic archives and access points appear in \ref{app:data}. PACE source, locked dependencies, benchmark configurations, and processed reports are available at the \href{https://github.com/naslouby-salahe/PACE/tree/c67536e0954db58a10b0a6f09ec55185bf3edde6}{versioned PACE repository snapshot}. The snapshot provides aggregate tables. Reproducing the per-seed curves, development studies, and manuscript-specific analyses requires the additional inputs and steps in \ref{app:repro}.
 
 % The corresponding author must confirm CRediT roles.
 % Confirm the public artifact deposit and any required restrictions before submission.
@@ -70,6 +71,9 @@ This research received no external funding.
 \section*{Declaration of competing interests}
 The authors declare no competing interests.
 
+\begingroup
+\interlinepenalty=10000
 \bibliographystyle{elsarticle-harv}
 \bibliography{references}
+\endgroup
 \end{document}

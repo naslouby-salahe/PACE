@@ -1,48 +1,50 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The main result concerns how to use an alert allowance when a target can borrow attack knowledge and estimate its own benign behavior. The same-calibration comparison holds peer models and the nominal-budget calibration rule fixed and asks whether changing the local evidence rule improves detection at a comparable FPR. The answer is positive on the supported primary tasks, with the size and transferability of the benefit depending on the corpus and available benign information.
+PACE separates two uses of benign target information. The reference role makes an expert's response interpretable against routine traffic. The calibration role determines which combinations of exceedances consume an alert allowance. This separation lets the target reuse supervised decision functions and build additional detection capacity from features and peer responses.
 
-\subsection{What the architecture contributes}
-
-Separating peer thresholds changes how evidence contributes to a decision. In a pooled maximum, raising the threshold to accommodate the benign tail of one peer raises it for every peer. With separate thresholds, an alerting peer is compared against its own benign tail, and a strong response need not be among the largest across peers. The common channel multiplier still couples the thresholds through their empirical joint exceedance rate. This is valuable because peer scores on the same record can be strongly dependent. It also means the method does not make selection of peer thresholds entirely independent. The nominal fusion ablations show more detection with separate peer decisions alongside greater false-alert rates. They cannot identify a separate peer-wise gain at equal FPR.
-
-The main matched comparison gives firmer evidence for changing the local complement while preserving that peer rule. At a common nominal budget the peer decisions themselves coincide. In the matched analysis the frontiers can use different nominal grid points, so the threshold values and peer alert sets at those readings can differ. When peers already detect almost all eligible attacks, changing the local branch has little room to help. Where peer detection leaves appreciable headroom, local experts can add evidence on records that differ from target routine behavior. The larger effects in TON\_IoT and smaller effects outside it are consistent with that account. Quantifying which feature or attack properties make this regime predictable remains open. At the lower matched rate, the anchor-collapse contrast shows that retaining the two tiers can be preferable to spending the full local allocation on a single anchor, but it does not specify which bank member is responsible.
-
-Family exclusion tests a different question from the primary comparison. The remaining peers may still learn traffic patterns common to other families, and the local models can still flag departures from benign target traffic. The decline after exclusion indicates how much the method relies on prior supervised knowledge in these tasks. Positive gains relative to the mean-local control in this experiment are consistent with useful local evidence even after retraining removes a family. Because the benign alert burden is not aligned in this analysis, the size of an advantage under equal operational costs remains uncertain.
-
-\subsection{What a matched detection gain means in operation}
-
-A matched difference of a few points can have practical value when a monitor serves many targets at a fixed tolerated false-alert rate. The empirical gain measures detected attack records, weighted first by family and then by target. It does not translate directly into more incidents discovered, earlier discovery, or a proportional reduction in analyst time. Alert grouping, the volume of benign traffic, and the attack prevalence all affect the operational interpretation. In particular, low prevalence can make precision small even when detection and per-record FPR appear favorable \citep{saito2015precision}. A detector that flags one in a hundred benign flows can still produce many events on a busy gateway. An aggregate gain therefore needs to be read with the actual FPR distribution and the target-level losses.
-
-The benchmark also distinguishes selecting a threshold from estimating a frontier. At onboarding, only benign data set the thresholds. In the analysis, measured benign and attack outcomes from held-out records determine which grid points support a comparison. The frontier estimates the relative discrimination that the two threshold families achieve on these traces. It provides evidence about how detection trades off with benign alerts and does not imply that the desired operating point can be identified prospectively from the same onset data. The 67\% case shows the consequence of this distinction. A favorable frontier estimate elsewhere does not stabilize the rate on a target whose future benign behavior departs from its onboarding distribution.
-
-\subsection{Practical deployment and measured costs}
-
-A plausible deployment places traffic preprocessing at a monitor or gateway, where the feature schema and pooled scaler can be kept consistent. The information transferred to the inference logic consists of fixed peer-model parameters and shared transformation statistics. The architecture does not require distributing raw peer attack captures to every target. The benchmark forms the pooled scaler centrally, and the moment equivalence in Section~\ref{sec:problem} describes a possible alternative. Neither the compact transfer nor the absence of raw attack rows at the inference point establishes a privacy guarantee. Network transfer overhead, hardware utilization, and energy costs were not measured.
-
-The peer MLP has \(64d+1138\) trainable parameters for \(d\) features, counting all layer biases. At \(d=36\), the recorded per-peer serialized model is 27,946 bytes. For \(K\) such peers, the model payload grows linearly in \(K\) and excludes shared preprocessing data, local state, and transfer framing. Additional retained state includes reference scores and local estimators. A monitor must also compute local anomaly evidence and the \(K\)-dimensional response model as well as evaluating peer classifiers.
-
-Table~\ref{tab:compute} reports measured CPU phases on one IoT-23 workload. The fixture uses \(N=400\), \(\alpha=0.05\), and learning seed 31 where applicable. Offline training is measured once after warm-up. Other phases average repeated measurements. The benchmarking script times PACE's peer-evidence construction only in the row labeled inference in the raw timing output. It includes reference, calibration, and query score construction for the peer path, and excludes local prediction from the timed call. The D\"IoT benchmark times a single sequence scoring call on the concatenated query, whereas its detection study restarts the sequence context for each query segment. The local fit entry times construction of the seven-detector ensemble and excludes the auxiliary bank. The calibration phase calls the protected-channel decision routine with prepared evidence. The external methods' timed calls also differ in scope. These timings characterize selected components and do not support end-to-end throughput or efficiency rankings.
-
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
-\caption{Measured CPU component times for IoT-23 capture 1-1. The benchmark records a 50,000-row query for this workload. Each timing refers to the stated call.}
+\caption{PACE CPU replay on IoT-23 capture 1-1. Times are medians with ranges over five repetitions. Inference starts from prepared feature rows before standardization.}
 \label{tab:compute}
-\begin{tabular}{@{}p{.70\linewidth}r@{}}
+\begin{tabular}{@{}llrr@{}}
 \toprule
-Timed operation & Seconds \\
+Phase & Timed operation & Seconds [min, max] & Records/s\\
 \midrule
-PACE fit of one peer MLP & 0.118\\
-PACE fit of the base local ensemble & 0.112\\
-PACE calibration on prepared scores & 0.235\\
-PACE peer evidence across roles & 0.694\\
-KitNET query reconstruction scoring & 0.041\\
-D\"IoT query sequence scoring & 3.035\\
-MCDE fused evidence on reference and query & 0.403\\
+Offline & Shared scaler estimation & \(0.091\ [0.059,0.283]\) & --\\
+ & Train ten peer models & \(1.782\ [1.686,2.008]\) & --\\
+\addlinespace
+Onboarding & Local fitting and reference/calibration evidence & \(1.978\ [1.891,2.154]\) & --\\
+ & Three channel calibrations & \(0.246\ [0.236,0.252]\) & --\\
+ & Complete onboarding from standardized roles & \(2.232\ [2.167,2.316]\) & --\\
+\addlinespace
+Inference & 1 row & \(0.042\ [0.039,0.046]\) & 24\\
+ & 256 rows & \(0.042\ [0.039,0.042]\) & 6,148\\
+ & 4,096 rows & \(0.108\ [0.105,0.112]\) & 37,904\\
+ & 50,000 rows & \(1.083\ [1.027,1.337]\) & 46,178\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-Under shared scaling, adding an unseen target to the pool can change peer input coordinates. Keeping the original library fixed requires freezing the scaler for that library or retraining peers if the scaler changes. The target-excluding development study provides a limited check of one alternative scaling contract. The workload requires a trusted benign commissioning period long enough to populate all three onboarding roles. An operator may then monitor alerts by target and channel and look for systematic changes in benign score distributions. Regular refresh of trusted benign records would address a different problem from static onboarding. The recency results support testing such refreshes under future shift. They do not justify automatic retraining on unverified incoming traffic, especially when a compromised period could be treated as normal.
+\subsection{Where preserving decisions helps}
+
+A fused mean or maximum uses the same cutoff for every record, even where most of the evidence comes from a specialist. Separate thresholds let a specialist reach its own cutoff when other responses are small, and the fitted peer multiplier accounts for how often different peers alert on the same benign record. The two-corpus replay finds a positive contrast at 1\% realized FPR, concentrated among very few TON\_IoT targets. At 5\% the pairwise means remain positive in the pooled replay, but support changes and the spreads include zero. A fixed threshold architecture can have different value at different alert burdens.
+
+The primary matched comparison holds the peer rule fixed and shows how much the target can gain from the local architecture. At a common nominal budget, peer alerts themselves coincide between PACE and the control. At a matched realized FPR, the two rules may be read at different grid points, so their final peer thresholds can differ. The local-only detections on TON\_IoT and the near-ceiling results on the added IoT-23 captures suggest that gains depend on how much transferable supervision leaves undetected. The broad fitting-budget study also shows that a stronger mean-local control and changes in absolute PACE detection can narrow the difference as the local fitting role grows. Improvements at \(N=100\) and 400 concern fitting prefixes within a larger benign onboarding history.
+
+Family exclusion probes what happens when peers lose a particular source of supervision. The decline in TPR after removal quantifies reliance on this information under the nominal protocol. Residual detection may come from features shared across attack families, unusual target behavior, or both. Matching the false-alert burdens after the intervention would help distinguish these effects from changes in calibration.
+
+\subsection{Operational interpretation}
+
+At 1\% realized FPR and \(N=100\), the supported mean TPR rises from 83.43\% to 86.72\%. On the same type- and target-macro scale, that is about one fifth fewer missed detections. This quantity describes the benchmark's weighting of records and types. The volume of alerts requiring review also depends on the arrival rate of benign traffic, attack prevalence, and the way records are grouped into incidents \citep{saito2015precision}.
+
+Capture 7-1 shows why the absolute false-alert distribution matters alongside a matched comparison. When later benign records regularly exceed the reference range, all three channels can flag substantially the same traffic. A monitor could track scores relative to reference maxima and alert rates by channel as diagnostics for reviewing whether calibration remains representative. Updating the stored state would require a new trusted benign window. Routine operation on incoming traffic and recalibration on a vetted window are different information conditions.
+
+\subsection{Deployment and CPU cost}
+
+After source training, target inference consumes fixed peer parameters, a compatible feature standardizer, and the fitted target state. Raw peer attack captures stay with the source-side training process. The benchmark estimates the scaler centrally, and Eq.~\eqref{eq:pooled} describes the sufficient client summaries. Model sharing and the exchange of those summaries can still reveal information about source data. The study assumes trusted models and onboarding observations.
+
+We timed the fitted feature-to-alert path on IoT-23 capture 1-1 using seed 31, 36 features, ten peers, \(N=400\), 40,000 reference rows, 40,000 calibration rows, and \(\alpha=0.05\). The replay reuses the production scoring and calibration primitives, retains each fitted model and reference, and verifies all thresholds and alert decisions against the production evaluation. The recorded campaign FPR and per-type TPR also agree exactly. Table~\ref{tab:compute} reports medians and ranges over five runs after one warm-up, using one numerical thread on an AMD Ryzen 5 7600 under Ubuntu 24.04 on WSL2 with 35.24 GiB visible RAM. The runtime uses Python 3.12.3, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.9.1, and PyTorch 2.11.0 on CPU.
+
+Individual peer training medians range from 0.040 to 0.758 seconds. The replay retains the base ensemble's autoencoder because it reuses the benchmark scorer. The autoencoder contributes no PACE alert score. At this fixture, the protocol-5 pickle uses 27.9 kB per peer model, 277.7 kB for the library, 787 bytes for the scaler, and 9.02 MB for the target state, including 6.40 MB of score references. Each peer MLP has \(64d+1138\) parameters. Holding feature width fixed, peer payload and peer score computation grow linearly with peer count, which also sets the dimension of the response expert. These workload measurements cover feature scoring, calibration, and alert logic on one CPU. Packet construction, disk and network operations, energy use, and edge hardware are outside their scope.
