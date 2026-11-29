@@ -100,22 +100,22 @@ Cap (\%) & \(N\) & Targets & Gain & 95\% interval\\
 \end{table}
 
 \paragraph{Calibration outcomes}
-We reconstruct peer and local evidence using the original fitting and evaluation protocol. We classify each search by the omitted-fold criterion at \(1/64\) and at the selected multiplier. An infeasible fallback has \(Q_B(1/64)>B\). A feasible lower-endpoint selection, if observed, satisfies \(Q_B(1/64)\le B\). Table~\ref{tab:cal-outcomes} gives the primary nominal counts. Over the full 12-budget grid, fallback occurs in 1,096 peer, 694 anchor, and 1,268 bank calibrations out of 4,176 per channel, counting both local fitting sizes. The same peer channel is used at both sizes. The lowest budget, 0.05\%, gives 109--154 fallbacks per channel and fitting size. At 25\%, all calibrations have a feasible multiplier. No feasible lower-endpoint return occurs anywhere on the grid.
+We reconstruct evidence using the original fitting and evaluation protocol. We classify searches by the omitted-fold criterion at \(1/64\) and at the selected multiplier. An infeasible fallback has \(Q_B(1/64)>B\). At the primary settings (Table~\ref{tab:cal-outcomes}), the upper endpoint is selected three times per configuration for the anchor and bank, and three and five times for the peer channel at nominal 1\% and 5\%, respectively. The other feasible outcomes are interior. No feasible lower-endpoint return occurs across the full grid. Its 12 budgets yield 1,096 peer, 694 anchor, and 1,268 bank fallbacks out of 4,176 searches per channel. Both fitting sizes are counted and share the same peer channel. At the lowest budget, 0.05\%, fallback occurs 109--154 times per channel and fitting size. All searches are feasible at 25\%.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Calibration search outcomes per channel, out of 174 target--seed outcomes in each setting. The four counts give feasible interior, upper endpoint, feasible lower endpoint, and infeasible lower-endpoint fallback, in that order.}
+\caption{Infeasible lower-endpoint calibration returns at the four primary nominal operating configurations. Each entry reports the count and percentage of infeasible outcomes among 174 target--seed calibrations for the corresponding channel.}
 \label{tab:cal-outcomes}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rrccc@{}}
 \toprule
 \(\alpha\) (\%) & \(N\) & Peer & Anchor & Bank\\
 \midrule
-1 & 100 & 116/3/0/55 & 150/3/0/21 & 108/3/0/63\\
-1 & 400 & 116/3/0/55 & 149/3/0/22 & 100/3/0/71\\
-5 & 100 & 160/5/0/9 & 165/3/0/6 & 159/3/0/12\\
-5 & 400 & 160/5/0/9 & 168/3/0/3 & 157/3/0/14\\
+1 & 100 & 55 (31.6\%) & 21 (12.1\%) & 63 (36.2\%)\\
+1 & 400 & 55 (31.6\%) & 22 (12.6\%) & 71 (40.8\%)\\
+5 & 100 & 9 (5.2\%) & 6 (3.4\%) & 12 (6.9\%)\\
+5 & 400 & 9 (5.2\%) & 3 (1.7\%) & 14 (8.0\%)\\
 \bottomrule
 \end{tabular}
 \end{table}
