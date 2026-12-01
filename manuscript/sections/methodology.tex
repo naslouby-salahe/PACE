@@ -19,9 +19,9 @@ PACE organizes transferred supervision and local anomaly evidence into three cha
 
 \subsection{Fixed peer models and target-relative evidence}
 
-For each peer, we train using its corresponding benign examples and the development halves of its eligible attack captures. This consists of an MLP with ReLU-activated layers of size 64 and 16, followed by 2 outputs. We define the attack score as the attack logit minus the benign logit: \(m_k(x)\). The target uses this peer's classifier in the standardised coordinate system used to train it. No updates are made to the peer classifier during target adaptation.
+For each peer, training uses its corresponding benign examples and the development halves of its eligible attack captures. This consists of an MLP with ReLU-activated layers of size 64 and 16, followed by 2 outputs. The attack score is defined as the attack logit minus the benign logit: \(m_k(x)\). The target uses this peer's classifier in the standardised coordinate system used to train it. No updates are made to the peer classifier during target adaptation.
 
-The effect of a large peer margin will depend on the target. Given an oriented expert with score function \(s(\cdot)\), denote the scores of this expert for the \(n=|R|\) benign references as \(r_1,\ldots,r_n\). Let \(r_{\max}=\max_i r_i\) and \(\delta_R=\max(r_{\max}-\operatorname{median}_i r_i,10^{-6})\). We then apply the following evidence transform:
+The effect of a large peer margin will depend on the target. Given an oriented expert with score function \(s(\cdot)\), denote the scores of this expert for the \(n=|R|\) benign references as \(r_1,\ldots,r_n\). Let \(r_{\max}=\max_i r_i\) and \(\delta_R=\max(r_{\max}-\operatorname{median}_i r_i,10^{-6})\). The following evidence transform is then applied:
 \begin{equation}
 \label{eq:evidence}
 E_R(z)=
@@ -32,9 +32,9 @@ E_R(z)=
  & z>r_{\max} .
 \end{cases}
 \end{equation}
-Each has an associated benign baseline. For the upper tail, this allows for tied values and the +1 ensures the log is well-defined. Below the highest score, the mapping is a non-decreasing staircase. When \(c\) of the reference scores are equal to the highest, the mapped value will be \(\log[(n+1)/(1+c)]\), with a right-hand limit of \(\log(n+1)\). Above the maximum, evidence grows with the excess score relative to the max--median spread, floored at \(10^{-6}\). This therefore extends the ranking to all higher values. It can then be regarded as an empirical measure of extremeness, which is later calibrated on \(C\). We define \(e_k(x)=E_{R,k}(m_k(x))\) as the mapped peer margin.
+Each has an associated benign baseline. For the upper tail, this allows for tied values and the +1 ensures the log is well-defined. Below the highest score, the mapping is a non-decreasing staircase. When \(c\) of the reference scores are equal to the highest, the mapped value will be \(\log[(n+1)/(1+c)]\), with a right-hand limit of \(\log(n+1)\). Above the maximum, evidence grows with the excess score relative to the max--median spread, floored at \(10^{-6}\). This therefore extends the ranking to all higher values. It can then be regarded as an empirical measure of extremeness, which is later calibrated on \(C\). \(e_k(x)=E_{R,k}(m_k(x))\) is defined as the mapped peer margin.
 
-Figure~\ref{fig:evidence-transform} gives the corresponding transformation for reference score set \(\{1,2,3,4\}\). Here we have \(E_R(3)=\log(5/3)\), \(E_R(4)=\log(5/2)\) and \(E_R(5)=\log(5)+\log(1+1/1.5)\). A strict cut-off will equate any tied scores, even those falling at the same level. Using the shared evidence scale allows us to pool individual local scores and represent the joint response of supervised peers. Individual threshold decisions depend on ordering and ties, while averages and multivariate response models also depend on the assigned score values.
+Figure~\ref{fig:evidence-transform} gives the corresponding transformation for reference score set \(\{1,2,3,4\}\). Here \(E_R(3)=\log(5/3)\), \(E_R(4)=\log(5/2)\) and \(E_R(5)=\log(5)+\log(1+1/1.5)\). A strict cut-off will equate any tied scores, even those falling at the same level. Using the shared evidence scale allows individual local scores to be pooled and the joint response of supervised peers to be represented. Individual threshold decisions depend on ordering and ties, while averages and multivariate response models also depend on the assigned score values.
 
 \begin{figure}[t]
 \centering
@@ -71,7 +71,7 @@ s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}
 At most 8 codes will be occupied for each feature. As noted above, Eq.~\eqref{eq:pair} employs a constant 9-slot smoothing in each direction. Compared to an 8-slot case, the term\newline \mbox{\(\log[(N+40.5)/(N+32)]\)} will be added to all scores when \(N\) is held constant. This has no effect on the corresponding rank or either difference under the extrapolation in Eq.~\eqref{eq:evidence}, assuming precise computation.
 
 \paragraph{Peer-response rarity}
-The peer-response expert learns an isolation forest over \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for each \(x\in T_N\). By capturing the expected pattern of supervised responses, an unusual combination may trigger a local alert even when every peer is individually below its threshold. This complements feature-space anomaly detection by characterizing how transferred supervised knowledge responds to target traffic. As before, we apply the transformation of Eq.~\eqref{eq:evidence} based on the output of the isolation forest over \(R\). If the set of peers changes, the response-based representation and corresponding expert must be re-learned.
+The peer-response expert learns an isolation forest over \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for each \(x\in T_N\). By capturing the expected pattern of supervised responses, an unusual combination may trigger a local alert even when every peer is individually below its threshold. This complements feature-space anomaly detection by characterizing how transferred supervised knowledge responds to target traffic. As before, the transformation of Eq.~\eqref{eq:evidence} is applied based on the output of the isolation forest over \(R\). If the set of peers changes, the response-based representation and corresponding expert must be re-learned.
 
 \begin{algorithm*}[t]
 \caption{PACE preparation, onboarding, and inference}
@@ -107,7 +107,7 @@ Given a channel with evidence scores \(z_1,\ldots,z_J\) and nominal false-positi
  \tau_j(S,\lambda)&=z_{j,S,(h_j(S,\lambda))}.
 \end{aligned}
 \end{equation}
-Since this test has strict exceedance, scores equal to the threshold will not trigger an alert. Note that the multiplier changes the expert cutoffs together. In the calibration objective, we count every triggered benign observation only once, even if multiple experts flag it.
+Since this test has strict exceedance, scores equal to the threshold will not trigger an alert. Note that the multiplier changes the expert cutoffs together. In the calibration objective, every triggered benign observation is counted only once, even if multiple experts flag it.
 
 Partition \(C\) into 5 consecutive non-empty parts \(C_\ell\) of (nearly) equal size, and evaluate thresholds fitted on \(C\setminus C_\ell\) on each left-out part. For \(F=5\) this gives the following calibration measure:
 \begin{equation}
@@ -124,10 +124,10 @@ As seen from Eq.~\eqref{eq:union}, each fold is weighted the same even when fold
 \widehat{\lambda}\approx
  \sup\{\lambda\in[1/64,64]:Q_B(\lambda)\le B\}.
 \end{equation}
-In performing the search in Eq.~\eqref{eq:calibration-objective}, if \(Q_B(1/64)>B\) then we return \(1/64\) but note there is no feasible point in this range. Similarly, if \(Q_B(64)\le B\) then we return 64. In between these cases, we retain a feasible lower endpoint and an infeasible upper endpoint, and will perform 20 iterations of bisection over the logs. We take the geometric mean of the two points each time. Finally, we re-estimate the cut-offs \(\tau_j(C,\widehat\lambda)\) using the full set of calibration data with the chosen multiplier.
+In performing the search in Eq.~\eqref{eq:calibration-objective}, if \(Q_B(1/64)>B\) then \(1/64\) is returned with a note that there is no feasible point in this range. Similarly, if \(Q_B(64)\le B\) then 64 is returned. In between these cases, a feasible lower endpoint and an infeasible upper endpoint are retained, and 20 iterations of bisection over the logs will be performed. The geometric mean of the two points is taken each time. Finally, the cut-offs \(\tau_j(C,\widehat\lambda)\) are re-estimated using the full set of calibration data with the chosen multiplier.
 
 \paragraph{Worked example}
-With two experts and \(B=0.20\), the corresponding share per expert is \(0.10\). We show 4 omitted folds of 5 scores in \ref{app:calibration}; the evaluated method uses 5 folds. We follow the iterative procedure in Table~\ref{tab:cal-example} to obtain log-bisection estimate \(\widehat\lambda\simeq1.4285704\). Fitting across the full dataset of 20 observations leads to selection of the 18th order statistic by each expert, hence cut-offs \((18,18)\). Scores \((18,17)\) give no warning. However, \((18,19)\) crosses the second cut-off and raises a warning. The final value of \(0.20\) corresponds to the average over the 4 folds in this example.
+With two experts and \(B=0.20\), the corresponding share per expert is \(0.10\). \ref{app:calibration} shows 4 omitted folds of 5 scores; the evaluated method uses 5 folds. The iterative procedure in Table~\ref{tab:cal-example} is followed to obtain log-bisection estimate \(\widehat\lambda\simeq1.4285704\). Fitting across the full dataset of 20 observations leads to selection of the 18th order statistic by each expert, hence cut-offs \((18,18)\). Scores \((18,17)\) give no warning. However, \((18,19)\) crosses the second cut-off and raises a warning. The final value of \(0.20\) corresponds to the average over the 4 folds in this example.
 
 \begin{table}[t]
 \centering
@@ -159,9 +159,9 @@ For nominal budget \(\alpha\), \(r=0.5\) reserves part of the budget for local e
  B_A&=a_0r\alpha,\qquad B_B=(1-a_0)r\alpha .
 \end{aligned}
 \end{equation}
-Under this baseline, half the budget is reserved for the peer scores and the remainder is divided equally between the anchor and bank channels, preserving a substantial contribution from transferred supervision. However, the separate channels allow for different forms of local signal to be detected. We investigate the detection vs false-alarm performance with these varying allocations in Section~\ref{sec:ablation}. Note that the 3 components total \(\alpha\), e.g.\ for \(\alpha=0.01\) we have \((0.005,0.0025,0.0025)\). The calibration search is run separately for each channel. Denoting the estimated unions as \(\widehat U_P,\widehat U_A\) and \(\widehat U_B\) respectively, an alarm will occur if
+Under this baseline, half the budget is reserved for the peer scores and the remainder is divided equally between the anchor and bank channels, preserving a substantial contribution from transferred supervision. However, the separate channels allow for different forms of local signal to be detected. Section~\ref{sec:ablation} investigates the detection vs false-alarm performance with these varying allocations. Note that the 3 components total \(\alpha\), e.g.\ for \(\alpha=0.01\) the components are \((0.005,0.0025,0.0025)\). The calibration search is run separately for each channel. Denoting the estimated unions as \(\widehat U_P,\widehat U_A\) and \(\widehat U_B\) respectively, an alarm will occur if
 \begin{equation}
 \label{eq:decision}
  D(x)=\widehat U_P(x)\lor\widehat U_A(x)\lor\widehat U_B(x).
 \end{equation}
-OR counts each alert at most once. Therefore its realized rate is bounded by the sum of the channel rates on the same traffic. Nominal allocations are fitting parameters; finite calibration ranks, threshold refitting, and shifts in later benign traffic can change realized rates. With cross-fitting we obtain a data-driven benchmark against past flows. Finally, the tail extension gives a measure of evidence but the threshold procedure provides no distribution-free guarantee on later false alerts.
+OR counts each alert at most once. Therefore its realized rate is bounded by the sum of the channel rates on the same traffic. Nominal allocations are fitting parameters; finite calibration ranks, threshold refitting, and shifts in later benign traffic can change realized rates. With cross-fitting a data-driven benchmark against past flows is obtained. Finally, the tail extension gives a measure of evidence but the threshold procedure provides no distribution-free guarantee on later false alerts.
