@@ -1,8 +1,6 @@
 \section{Discussion}
 \label{sec:discussion}
 
-Overall, these results demonstrate the benefit of retaining the complementing set of detectors' decisions upon transferring supervision to a disparate IoT system. PACE combines expert-specific decisions with target-local anomaly evidence, improving detection at comparable measured false-positive rates on the supported subsets. As such, the results offer guidance on grouping detectors, assessing false-alert behavior and measuring onboarding computational requirements.
-
 \begin{table*}[t]
 \centering
 \small
@@ -27,6 +25,8 @@ Inference & 1 record & \(0.0266\ [0.0264,0.0276]\) & 38\\
 \end{tabular}
 \end{table*}
 
+Overall, these results demonstrate the benefit of retaining the complementing set of detectors' decisions upon transferring supervision to a disparate IoT system. PACE combines expert-specific decisions with target-local anomaly evidence, improving detection at comparable measured false-positive rates on the supported subsets. As such, the results offer guidance on grouping detectors, assessing false-alert behavior and measuring onboarding computational requirements.
+
 \subsection{Architectural significance of expert-specific decisions}
 
 As discussed above, the primary comparison evaluates the benefit of exploiting local information given a common set of peers and calibrations. The controlled six-corpus analysis holds local decisions fixed at each nominal budget and finds positive average gains over both fusion alternatives in all four configurations. The strongest paired evidence occurs at low realized FPR, particularly against mean fusion. Together, the two controlled comparisons support the complementary architectural principles of preserving expert-specific supervised decisions and integrating distinct local anomaly representations through separately calibrated detection channels. The primary comparison shares peer alerts at each nominal budget. Retrospective matching can use different nominal budgets and thus different applied peer thresholds.
@@ -41,7 +41,7 @@ At comparable measured FPRs, the primary PACE gains correspond to approximately 
 
 The calibration diagnostics distinguish empirical threshold feasibility from temporal false-alert stability. Restrictive nominal allocations and finite calibration resolution can limit feasible multiplier selection. Changes in benign traffic can raise the realized alert burden even when the historical criterion is satisfied. Reference-range exceedances and coincident channel alerts are candidate indicators of calibration-window representativeness. Refitting thresholds would require a newly vetted benign window.
 
-\subsection{Computational requirements and deployment considerations}
+\subsection{\texorpdfstring{Computational requirements\\and deployment considerations}{Computational requirements and deployment considerations}}
 
 This assessment considers the steps for supervised peers, targets and feature-to-alert inference. With a fixed peer library and standardized target observations, PACE completes onboarding in a median of 1.88 seconds. Single-record inference takes about 27 ms, and a batch of 50,000 prepared records achieves about 53,700 records per second on one CPU thread (Table~\ref{tab:compute}).
 
