@@ -1,5 +1,5 @@
 - PACE calibrates fixed supervised peer decisions using benign target traffic.
 - Three channels retain complementary feature and peer-response evidence.
 - Matched-FPR gains cut macro-weighted missed detection by 18–26%.
-- Low-FPR peer-fusion contrasts support separate peer decisions in two corpora.
+- Low-FPR peer-fusion contrasts support separate decisions across six corpora.
 - Additional IoT-23 captures show near-saturated control performance.
