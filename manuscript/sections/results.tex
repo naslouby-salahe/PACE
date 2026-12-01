@@ -23,7 +23,7 @@ This section compares nominal and realized-FPR performance, beginning with the m
 
 PACE outperforms the mean-local baseline in each of the 4 main matched-FPR cases (Table~\ref{tab:primary}, Fig.~\ref{fig:primary-gains}), improving detection by between 2.61pp and 3.29pp. In every case, the corresponding within-corpus paired interval is strictly positive. At 1\% realized FPR and \(N=100\), detection increases from 83.43\% to 86.72\% across 33 supported targets. This translates into 19.9\%, 18.0\%, 23.1\% and 25.7\% decreases in the control's macro-average rate of failure to detect. This relative reduction is defined as the TPR gain relative to \(1-\mathrm{TPR}_{\rm control}\), where detection rates are given as a proportion. Notably, the overall improvements come with minimal losses at the target level. No supported target sees its rate of failure to detect rise by \(>1\)pp under any of the 4 settings. Having controlled for peers and applied the common calibration method, this supports the detection value of the complete PACE local architecture at comparable measured FPRs.
 
-\begin{figure}[!htb]
+\begin{figure}[!b]
 \centering
 \includegraphics[width=\linewidth]{figures/primary-gains.pdf}
 \caption{Primary matched-FPR gains over the same-calibration control. Horizontal bars give 95\% paired target bootstrap intervals in percentage points. The vertical line marks zero gain. Labels give supported targets out of 58.}
@@ -39,7 +39,7 @@ Interpolation comprises between 92.4--97.9\% of the supported method-by-seed est
 \label{fig:operating}
 \end{figure*}
 
-\begin{table}[t]
+\begin{table}[b]
 \centering
 \small
 \caption{Nominal operation against the same-calibration mean-local ensemble, on all 58 targets. The TPR and FPR columns are percentages. Each pair reports PACE followed by its control.}

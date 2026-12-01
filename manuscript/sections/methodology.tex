@@ -126,6 +126,7 @@ As seen from Eq.~\eqref{eq:union}, each fold is weighted the same even when fold
 \end{equation}
 In performing the search in Eq.~\eqref{eq:calibration-objective}, if \(Q_B(1/64)>B\) then \(1/64\) is returned with a note that there is no feasible point in this range. Similarly, if \(Q_B(64)\le B\) then 64 is returned. In between these cases, a feasible lower endpoint and an infeasible upper endpoint are retained, and 20 iterations of bisection over the logs will be performed. The geometric mean of the two points is taken each time. Finally, the cut-offs \(\tau_j(C,\widehat\lambda)\) are re-estimated using the full set of calibration data with the chosen multiplier.
 
+\Needspace{5\baselineskip}
 \paragraph{Worked example}
 With two experts and \(B=0.20\), the corresponding share per expert is \(0.10\). \ref{app:calibration} shows 4 omitted folds of 5 scores; the evaluated method uses 5 folds. The iterative procedure in Table~\ref{tab:cal-example} is followed to obtain log-bisection estimate \(\widehat\lambda\simeq1.4285704\). Fitting across the full dataset of 20 observations leads to selection of the 18th order statistic by each expert, hence cut-offs \((18,18)\). Scores \((18,17)\) give no warning. However, \((18,19)\) crosses the second cut-off and raises a warning. The final value of \(0.20\) corresponds to the average over the 4 folds in this example.
 

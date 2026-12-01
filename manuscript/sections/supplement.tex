@@ -12,14 +12,8 @@ Each row gives the evidence of both experts in one omitted fold, in observation 
  4 & (9,18,6,13,15) & (5,14,10,7,16)
 \end{array}
 \]
-The order matters to the fold allocation. For instance, if the first fold is held out at \(\lambda=1\), each sorted complement has \(m=15\) and the index in Eq.~\eqref{eq:threshold} is \(1+\lceil0.9(14)\rceil=14\). The corresponding thresholds are 19 and 19. The first fold has no strict exceedance of either threshold.
-
-\section{Dataset inputs and feature construction}
-\label{app:data}
-
-Table~\ref{tab:dataset-inputs} describes the evaluated feature representations and access sources. Numerical features receive the transformation \(\operatorname{sgn}(v)\log(1+|v|)\) before shared standardization. Filtering and retention precede ordering and partitioning within each client.
-
 \begin{table*}[t]
+\renewcommand{\thetable}{B.\arabic{table}}
 \centering
 \small
 \caption{Inputs and authoritative access points. Dataset reuse and redistribution depend on the conditions of the respective sources.}
@@ -37,6 +31,13 @@ UNSW IoT attack flows & Annotated minute-level device traffic statistics. The fe
 \bottomrule
 \end{tabularx}
 \end{table*}
+
+The order matters to the fold allocation. For instance, if the first fold is held out at \(\lambda=1\), each sorted complement has \(m=15\) and the index in Eq.~\eqref{eq:threshold} is \(1+\lceil0.9(14)\rceil=14\). The corresponding thresholds are 19 and 19. The first fold has no strict exceedance of either threshold.
+
+\section{Dataset inputs and feature construction}
+\label{app:data}
+
+Table~\ref{tab:dataset-inputs} describes the evaluated feature representations and access sources. Numerical features receive the transformation \(\operatorname{sgn}(v)\log(1+|v|)\) before shared standardization. Filtering and retention precede ordering and partitioning within each client.
 
 IoT-23 uses reservoirs of up to 200,000 benign and 60,000 malicious records per detailed label and capture, before merging malicious labels into attack types. In captures above \(1.5\times10^9\) bytes, each label group above 20,000 rows per million-row block is thinned to 2\% without replacement before reservoir sampling. TON\_IoT retains up to 150,000 benign records per selected host and 60,000 per host and attack type. In each two-million-row source block, host and label groups use a 60,000-row intermediate reservoir. Groups above 20,000 rows are thinned to 3\% of their original size, subject to that capacity. CTU-13 retains up to 200,000 benign and 60,000 attack records per scenario. Gotham retains up to 200,000 benign records per capture and 40,000 per attack type after constructing whole-second features. UNSW minute records receive labels from the supplied nonoverlapping annotation intervals and retain source order. All compared methods within a stratum use the same retained features.
 
