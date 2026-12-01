@@ -62,7 +62,7 @@ p_q^+(v)&=(1+N-L_q(v))/(N+1).
 PACE takes the larger tail within each coordinate before summing. The score in Eq.~\eqref{eq:tail} is transformed using its empirical reference on \(R\).
 
 \paragraph{Pairwise rarity}
-The pair expert targets combinations whose individual feature frequencies may be unremarkable. It determines the 7 internal 8th quantiles of \(T_N\) for each variable and eliminates any duplicates. If there is a tie at a cut, the value falls into the lower cell. The method then samples 150 ordered pairs with replacement, excluding self-pairs if \(d>1\). Given the collection \(\mathcal P\) of sampled 2-tuples, define \(h_{uv}(x)\) as the number of times this combination of bins appears in the training data. The pairwise statistic is the mean of the (smoothed) surprisal over these bin pairs.
+The pair expert targets combinations whose individual feature frequencies may be unremarkable. It determines the 7 internal 8th quantiles of \(T_N\) for each variable and eliminates any duplicates. If there is a tie at a cut, the value falls into the lower cell. The method then samples 150 candidate ordered pairs with replacement, discarding self-pairs if \(d>1\). Given the collection \(\mathcal P\) of sampled 2-tuples, define \(h_{uv}(x)\) as the number of times this combination of bins appears in the training data. The pairwise statistic is the mean of the (smoothed) surprisal over these bin pairs.
 \begin{equation}
 \label{eq:pair}
 s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}
@@ -107,7 +107,7 @@ Given a channel with evidence scores \(z_1,\ldots,z_J\) and nominal false-positi
  \tau_j(S,\lambda)&=z_{j,S,(h_j(S,\lambda))}.
 \end{aligned}
 \end{equation}
-Since this test has strict exceedance, ties will not trigger an alert. Note that the multiplier changes the expert cutoffs together. In the calibration objective, we count every triggered non-malignant sample only once, even if multiple experts flag it.
+Since this test has strict exceedance, scores equal to the threshold will not trigger an alert. Note that the multiplier changes the expert cutoffs together. In the calibration objective, we count every triggered benign observation only once, even if multiple experts flag it.
 
 Partition \(C\) into 5 consecutive non-empty parts \(C_\ell\) of (nearly) equal size, and evaluate thresholds fitted on \(C\setminus C_\ell\) on each left-out part. For \(F=5\) this gives the following calibration measure:
 \begin{equation}
