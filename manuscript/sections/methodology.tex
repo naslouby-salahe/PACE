@@ -45,7 +45,7 @@ Figure~\ref{fig:evidence-transform} gives the corresponding transformation for r
 
 \subsection{Benign-only local scores}
 
-The anchor \(a(x)\) takes the average of 6 individually transformed detector scores. PCA's score is the mean squared reconstruction error at 95\% explained training variance. Scores from isolation forest and LOF are negated, such that higher values correspond to more anomalous cases \citep{liu2008isolation,breunig2000lof}. The nearest-neighbor detector returns the mean distance to its 10 closest training samples. The histogram detector computes the sum of the negative logs of the add-one-smoothed probabilities in equal-width bins; for values beyond the observed range, the lowest fitted probability is used. If a feature is constant, its range is taken to be 0.5 above and below this value. Finally, the Gaussian score is the squared Mahalanobis distance, calculated with the pseudoinverse of the OAS covariance augmented with \(0.001I\). The local score models are fitted on \(T_N\), subject to the limits in Table~\ref{tab:settings}. Detector scores are each transformed using their own benign reference on \(R\), before their average is passed to calibration.
+The anchor \(a(x)\) takes the average of 6 individually transformed detector scores. PCA's score is the mean squared reconstruction error at 95\% explained training variance. For isolation forest \citep{liu2008isolation} and LOF \citep{breunig2000lof}, PACE negates the software scores so that higher values correspond to more anomalous cases. The nearest-neighbor detector returns the mean distance to its 10 closest training samples. The histogram detector computes the sum of the negative logs of the add-one-smoothed probabilities in equal-width bins; for values beyond the observed range, the lowest fitted probability is used. If a feature is constant, its range is taken to be 0.5 above and below this value. Finally, the Gaussian score is the squared Mahalanobis distance, calculated with the pseudoinverse of the OAS covariance augmented with \(0.001I\). The local score models are fitted on \(T_N\), subject to the limits in Table~\ref{tab:settings}. Detector scores are each transformed using their own benign reference on \(R\), before their average is passed to calibration.
 
 The auxiliary expert bank reuses the isolation forest, histogram and Gaussian scores which feed into the anchor. Hence, a strong specialized signal can contribute directly even when diluted in the anchor average. Three further experts represent marginal, pairwise and peer-response rarity.
 
@@ -68,7 +68,7 @@ The pair expert targets combinations whose individual feature frequencies may be
 s_{\mathrm{pair}}(x)=\frac{1}{|\mathcal P|}
  \sum_{(u,v)\in\mathcal P}-\log\frac{h_{uv}(x)+0.5}{N+0.5\cdot9^2}.
 \end{equation}
-At most 8 codes will be occupied for each feature. Equation~\eqref{eq:pair} employs a constant 9-slot smoothing in each direction. Compared to an 8-slot case, the term\newline \mbox{\(\log[(N+40.5)/(N+32)]\)} will be added to all scores when \(N\) is held constant. This has no effect on the corresponding rank or either difference under the extrapolation in Eq.~\eqref{eq:evidence}, assuming precise computation.
+At most 8 codes will be occupied for each feature. Equation~\eqref{eq:pair} employs a constant 9-slot smoothing in each direction. Compared to an 8-slot case, the term\newline \mbox{\(\log[(N+40.5)/(N+32)]\)} will be added to all scores when \(N\) is held constant. This constant shift would alter the rank of an individual score or the two differences used for extrapolation under exact calculation in Eq.~\eqref{eq:evidence}.
 
 \paragraph{Peer-response rarity}
 The peer-response expert learns an isolation forest over \(\rho(x)=(e_1(x),\ldots,e_K(x))\) for each \(x\in T_N\). By capturing the expected pattern of supervised responses, an unusual combination may trigger a local alert even when every peer is individually below its threshold. This complements feature-space anomaly detection by characterizing how transferred supervised knowledge responds to target traffic. Equation~\eqref{eq:evidence} transforms the negated forest score using its reference on \(R\). If the set of peers changes, the response-based representation and corresponding expert must be re-learned.
@@ -109,7 +109,7 @@ Given a channel with evidence scores \(z_1,\ldots,z_J\) and nominal false-positi
 \end{equation}
 An alert requires strict exceedance. The multiplier moves the expert cutoffs together. For two alert events, the union probability is \(P(A_1)+P(A_2)-P(A_1\cap A_2)\). Counting each flagged benign record once accounts directly for overlap.
 
-Partition \(C\) into \(F=5\) consecutive nonempty folds of nearly equal size. Fit thresholds on \(C\setminus C_\ell\) and measure the union on each omitted fold \(C_\ell\).
+Partition \(C\) into \(F=5\) consecutive nonempty folds of nearly equal size. Thresholds would be chosen using \(C\setminus C_\ell\), and the union of exceedances measured on each \(C_\ell\) in turn.
 \begin{equation}
 \label{eq:union}
 \begin{aligned}
@@ -118,13 +118,13 @@ Partition \(C\) into \(F=5\) consecutive nonempty folds of nearly equal size. Fi
  \frac{1}{|C_\ell|}\sum_{x\in C_\ell}U_{C\setminus C_\ell,\lambda}(x).
 \end{aligned}
 \end{equation}
-As seen from Eq.~\eqref{eq:union}, each fold is weighted the same even when fold sizes differ by one observation. Fitting on complements and testing against the left-out folds yields a cross-fitted estimate within \(C\). Since the cut-offs are non-increasing with respect to \(\lambda\), the average per-fold will be a non-decreasing step function. Whenever a feasible multiplier exists, the search approximates the upper boundary of the feasible region.
+As seen from Eq.~\eqref{eq:union}, each fold is weighted the same even when fold sizes differ by one observation. Repeating for each complement gives a cross-fitted value for \(C\). Since the cut-offs are non-increasing with respect to \(\lambda\), the average per-fold will be a non-decreasing step function. Whenever a feasible multiplier exists, the search approximates the upper boundary of the feasible region.
 \begin{equation}
 \label{eq:calibration-objective}
 \widehat{\lambda}\approx
  \sup\{\lambda\in[1/64,64]:Q_B(\lambda)\le B\}.
 \end{equation}
-If \(Q_B(1/64)>B\), no multiplier in the search interval is feasible and the procedure uses \(1/64\). If \(Q_B(64)\le B\), it uses 64. Otherwise, 20 log-scale bisection steps test the geometric mean of the feasible lower and infeasible upper endpoints. The final feasible lower endpoint determines the thresholds \(\tau_j(C,\widehat\lambda)\) refitted on all of \(C\).
+If \(Q_B(1/64)>B\), all multipliers in the search interval are too large, and \(1/64\) would be used. If \(Q_B(64)\le B\), it uses 64. Failing that, 20 bisections on the logarithmic scale would be carried out, each testing the geometric mean of the current feasible lower and infeasible upper endpoints. The final feasible lower endpoint determines the thresholds \(\tau_j(C,\widehat\lambda)\) refitted on all of \(C\).
 
 \Needspace{5\baselineskip}
 \paragraph{Worked example}
@@ -165,7 +165,7 @@ This split gives transferred and local evidence equal nominal weight and divides
 \label{eq:decision}
  D(x)=\widehat U_P(x)\lor\widehat U_A(x)\lor\widehat U_B(x).
 \end{equation}
-On the same traffic, the realized OR rate cannot exceed the sum of the realized channel rates. Finite calibration resolution, refitting and changes in benign traffic can all separate those rates from their nominal allocations. Cross-fitting provides no distribution-free guarantee for future traffic.
+On the same traffic, the realized OR rate cannot exceed the sum of the realized channel rates. In addition to the finite number of calibration samples, thresholds may change upon refitting and the benign data may differ. Hence achieved rates may deviate from the pre-specified values. Cross-fitting provides no distribution-free guarantee for future traffic.
 
 \paragraph{What early fusion discards}
-Consider two illustrative peer evidence vectors. With thresholds \((6,6)\), both \((8,0)\) and \((4,4)\) have mean 4, but only the first triggers the peer union. With thresholds \((6,10)\), both \((8,0)\) and \((0,8)\) have maximum 8, yet only the first triggers it. In either case the summary alone loses the distinction. A threshold-adjusted maximum, \(\max_j(z_j-\tau_j)>0\), represents the union exactly. Section~\ref{sec:peer-fusion} tests the empirical cost of pooling before thresholding.
+Take the following two example vectors of peer evidence. With thresholds \((6,6)\), both \((8,0)\) and \((4,4)\) have mean 4, but only the first triggers the peer union. With thresholds \((6,10)\), both \((8,0)\) and \((0,8)\) have maximum 8, yet only the first triggers it. In either case the summary alone loses the distinction. A threshold-adjusted maximum, \(\max_j(z_j-\tau_j)>0\), represents the union exactly. Section~\ref{sec:peer-fusion} tests the empirical cost of pooling before thresholding.
