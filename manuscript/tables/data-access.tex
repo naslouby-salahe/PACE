@@ -8,11 +8,11 @@
 Information & Observations or summary & Permitted use \\
 \midrule
 Stratum-wide scaling & Full benign training roles of peer-pool clients, including the target & Shared per-feature mean and scale for all stages. No attack, reference, calibration, or test rows enter the scaler. \\
-Peer supervision & Each peer's own benign training role and earlier half of each eligible attack capture & Fit the peer classifier offline. Target-specific transfer uses its fixed weights. \\
+Peer supervision & Each peer's own benign training role and earlier half of each eligible attack type & Fit the peer classifier offline. Target-specific transfer uses its fixed weights. \\
 Target local fitting \(T_N\) & Earliest \(N\) rows of the first 40\% of benign records & Fit the target's anomaly detectors, rarity scores, and detector on peer-response vectors. \\
 Target reference \(R\) & Next 20\% of benign records & Construct each empirical score reference, including the one used when building peer-response vectors on \(T_N\). \\
 Target calibration \(C\) & Next 20\% of benign records & Choose the three channel multipliers and final thresholds. \\
-Target evaluation & Final 20\% of benign records \(H\) and later halves of eligible attack captures & Estimate held-out false alerts and attack-type detection. Target attack labels have no role in fitting this target's detector. \\
+Target evaluation & Final 20\% of benign records \(H\) and later halves of eligible attack types & Estimate held-out false alerts and attack-type detection. Target attack labels have no role in fitting this target's detector. \\
 \bottomrule
 \end{tabular}
 \end{table*}

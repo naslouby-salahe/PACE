@@ -1,3 +1,4 @@
+\Needspace{10\baselineskip}
 \section{Conclusion}
 \label{sec:conclusion}
 
@@ -5,4 +6,6 @@ This study introduced Peer-Wise Calibrated Experts (PACE) for collaborative IoT 
 
 Across six public corpora and 58 eligible detection tasks, PACE improves average detection over the same-calibration mean-local control by 2.61--3.29 percentage points at realized false-positive rates of 1\% and 5\% on the corresponding supported subsets. These gains correspond to relative reductions of approximately 18--26\% in the control's macro-weighted missed-detection rate. Gains against the evaluated MCDE adaptation range from 6.43 to 7.90 percentage points. The controlled six-corpus analysis also finds gains of 2.19--2.36 percentage points over mean-score fusion at 1\% realized FPR, with both paired intervals above zero. The earlier exploratory two-corpus evaluation identifies conditions in which preserving individual peer decisions yields larger detection gains.
 
-The evidence shows how separately calibrated decisions can add value where transferred supervision leaves appreciable detection headroom. Superiority remains unestablished in the additional near-saturated IoT-23 cohort, and the temporal analysis identifies representative benign calibration as an important operating condition. Validation in previously unexamined corpora and investigation of calibration under evolving traffic will help characterize the generalizability of the observed detection benefits. PACE provides a structured decision-level framework for reusing heterogeneous supervised security knowledge while preserving complementary, target-specific anomaly evidence, establishing a foundation for collaborative intrusion detection across diverse IoT environments.
+Gains were largest where the control left appreciable detection headroom. Superiority was not established on the additional near-saturated IoT-23 cohort. On one host CPU thread, onboarding from standardized observations with ten fixed peers took 1.88~s and batch inference processed about 53,700 prepared records per second. The principal operational limitation is that historical thresholds can yield high false-alert rates on later benign traffic.
+
+Future evaluations should test previously unexamined corpora and assess when changes in benign traffic warrant recalibration. PACE shows how collaborative intrusion detection can preserve individual supervised decisions while using the same peers' joint responses as a source of target-specific anomaly evidence.

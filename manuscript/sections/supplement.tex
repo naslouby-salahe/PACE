@@ -64,7 +64,7 @@ The threshold grid, stated as percent of benign records, is
 \[
  0.05,\ 0.1,\ 0.25,\ 0.5,\ 1,\ 2,\ 3.5,\ 5,\ 7.5,\ 10,\ 15,\ 25.
 \]
-The primary learning seeds are 31--33. Seeds for supervised source training and target-local fitting are derived deterministically from the learning seed, client identity, and fitting stage. The numerical workload uses one thread. The paired analyses average detection differences across seeds within target and resample targets within corpus for 95\% intervals. Primary and supplementary matched analyses use bootstrap seed 314159, as does the target-clustered family analysis. The 2,000-draw target--family bootstrap uses seed 2718281. Development analyses of withheld-family supervision and target-free scaling use earlier data roles and separate seeds as described in Section~\ref{sec:protocol-history}.
+The primary learning seeds are 31--33. Seeds for supervised source training and target-local fitting are derived deterministically from the learning seed, client identity, and fitting stage. The numerical workload uses one thread. The paired analyses average detection differences across seeds within target and resample targets within corpus for 95\% intervals. Primary and supplementary matched analyses use bootstrap seed 314159, as does the target-clustered family analysis. The 2,000-draw target--family bootstrap uses seed 2718281. Development analyses of withheld-family supervision and target-free scaling use learning seeds 6--8 and earlier data roles (see Section~\ref{sec:protocol-history}).
 
 \begin{table}[t]
 \centering

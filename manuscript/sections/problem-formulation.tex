@@ -1,6 +1,6 @@
 \section{Detection objective and information access}
 \label{sec:problem}
-The aim is to transfer supervision learned from compatible peers, but adapt their decisions to benign behavior observed at the target. Detector construction and calibration use trusted benign target observations, and labeled target attacks are reserved for evaluation.
+The aim is to transfer supervision learned from compatible peers, but adapt their decisions to benign behavior observed at the target. Attack labels determine benchmark eligibility and measure detection. Only trusted benign target observations enter fitting and calibration for that target.
 
 \subsection{Target, peers, and threat model}
 Let \(x\in\mathbb{R}^d\) be an individual retained traffic record expressed in a shared feature space. For a target \(t\) within a stratum, there are \(K\) supervised models derived from other clients of that stratum. A corpus is a separately collected data source; a stratum groups clients from one corpus with compatible features. Clients may represent devices, hosts, captures or segments based on their source. For a given task, the target is a single client and its `peers' are the eligible clients in the same stratum. Transfer assumes compatible feature definitions, order, units and standardization. Peers have earlier benign and malicious traffic, including attack types that may overlap with those later evaluated at the target. A model trained on the target's own attack records is excluded when that target is evaluated.
