@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: If you use this software or its experimental results, please cite the version you used.
+title: 'PACE: Peer-Wise Calibrated Experts for IoT Intrusion Detection with Benign-Only Target Data'
+abstract: >-
+  PACE detects intrusions on a new IoT device by calibrating each peer detector
+  separately on benign target traffic, without requiring labeled attacks from that
+  device. Two local channels flag unusual traffic features and unusual patterns of peer
+  responses. Cross-fitting estimates how often the combined decisions within each
+  channel flag benign traffic. The software, experiment configurations, result tables
+  and figures support comparisons of detection at nominal and realized false-positive
+  rates across 58 tasks from six public corpora. The raw datasets must be obtained
+  separately.
+type: software
+authors:
+  - family-names: Naslouby
+    given-names: Salaheddine
+    affiliation: LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University, Avenue de l'Université, B.P. 218, Berrechid, Morocco
+    orcid: https://orcid.org/0009-0002-7295-7816
+  - family-names: Lachgar
+    given-names: Mohamed
+    affiliation: L2IS Laboratory, Higher Normal School (ENS), Cadi Ayyad University, Hay Hassani, Route d'Essaouira, 40000 Marrakech, Morocco
+    orcid: https://orcid.org/0000-0002-6155-3309
+  - family-names: Hrimech
+    given-names: Hamid
+    affiliation: LAMSAD Laboratory, National School of Applied Sciences (ENSA), Hassan First University, Avenue de l'Université, B.P. 218, Berrechid, Morocco
+    orcid: https://orcid.org/0000-0002-3980-1214
+repository-code: https://github.com/naslouby-salahe/PACE
+license: MIT
+keywords:
+  - Internet of Things
+  - Collaborative intrusion detection
+  - Benign-only learning
+  - Detector fusion
+  - Empirical calibration
+  - False-positive rates
